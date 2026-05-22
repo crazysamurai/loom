@@ -20,7 +20,7 @@ export default function AddChannelInput({ onAddChannel }: Props) {
       <Text style={styles.label}>Add Channel</Text>
 
       <TextInput
-        placeholder="@handle or youtube channel link"
+        placeholder="@ChannelHandle"
         placeholderTextColor="#888"
         value={input}
         onChangeText={setInput}
