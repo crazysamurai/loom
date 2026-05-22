@@ -1,20 +1,28 @@
 import { StyleSheet, Text, View, Image, Pressable } from "react-native";
 
-export default function ChannelCard() {
+type Props = {
+  name: string;
+  handle: string;
+  subscribers: string;
+  image: string;
+  onRemove: () => void;
+};
+
+export default function ChannelCard({ name, handle, subscribers, image, onRemove }: Props) {
   return (
     <View style={styles.card}>
       <View style={{ marginHorizontal: 10 }}>
         <Image
           source={{
-            uri: "https://yt3.googleusercontent.com/OZXhQ0ekBJseGOgV00O0czWxMxp3cy1fKJ8KH5lh7FY9NOlx2elF6KraO-hISusYuHZQVz9f=s160-c-k-c0x00ffffff-no-rj",
+            uri: image,
           }}
           style={styles.profileImg}
         ></Image>
       </View>
       <View style={styles.metadata}>
-        <Text style={styles.profileName}>Deshbhakt</Text>
-        <Text style={styles.profileText}>@deshbhakt</Text>
-        <Text style={styles.profileText}>6.65M subscribers</Text>
+        <Text style={styles.profileName}>{name}</Text>
+        <Text style={styles.profileText}>{handle}</Text>
+        <Text style={styles.profileText}>{subscribers}</Text>
       </View>
       <View
         style={{
@@ -35,6 +43,7 @@ export default function ChannelCard() {
             justifyContent: "center",
             alignItems: "center",
           }}
+          onPress={onRemove}
         >
           <Text style={{ fontWeight: "bold", fontSize: 24, textAlign: "center", color: "#AAAAAA" }}>
             X
