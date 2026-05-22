@@ -1,0 +1,30 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export type Channel = {
+  id: number;
+  name: string;
+  handle: string;
+  subscribers: string;
+  image: string;
+};
+
+const KEY = "channels";
+
+export async function saveChannels(channels: Channel[]) {
+  try {
+    const jsonValue = JSON.stringify(channels);
+    await AsyncStorage.setItem(KEY, jsonValue);
+  } catch (e) {
+    console.log("Error saving channels", e);
+  }
+}
+
+export async function loadChannels() {
+  try {
+    const jsonValue = await AsyncStorage.getItem(KEY);
+    return jsonValue != null ? JSON.parse(jsonValue) : [];
+  } catch (e) {
+    console.log("Error loading Channels", e);
+    return [];
+  }
+}
