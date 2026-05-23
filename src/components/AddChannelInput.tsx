@@ -3,15 +3,29 @@ import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 
 type Props = {
   onAddChannel: (input: string) => void;
+  error: string;
+  setError: (msg: string) => void;
 };
 
-export default function AddChannelInput({ onAddChannel }: Props) {
+export default function AddChannelInput({ onAddChannel, error, setError }: Props) {
   const [input, setInput] = useState("");
 
   function handleAdd() {
-    if (!input.trim()) return;
+    const trimmed = input.trim();
 
-    onAddChannel(input.trim());
+    if (!trimmed) return;
+
+    const regex = /^@[a-zA-Z0-9._-]{3,30}$/;
+
+    if (!regex.test(trimmed)) {
+      setError("Enter a valid YouTube handle");
+      return;
+    }
+
+    setError("");
+
+    onAddChannel(trimmed);
+
     setInput("");
   }
 
@@ -26,7 +40,7 @@ export default function AddChannelInput({ onAddChannel }: Props) {
         onChangeText={setInput}
         style={styles.input}
       />
-
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
       <Pressable style={styles.button} onPress={handleAdd}>
         <Text style={styles.buttonText}>Add</Text>
       </Pressable>
@@ -69,5 +83,10 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 16,
     fontWeight: "600",
+  },
+
+  errorText: {
+    color: "red",
+    fontSize: 16,
   },
 });

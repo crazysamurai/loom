@@ -5,14 +5,17 @@ export default function Index() {
   return (
     <View style={styles.container}>
       <Pressable onPress={() => router.push("/subs")}>
-        <Text>Go to Subs Page</Text>
+        <Text>Channels</Text>
+      </Pressable>
+      <Pressable onPress={() => router.push("/feed")}>
+        <Text>Feed</Text>
       </Pressable>
     </View>
   );
 }
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#FAFAFA",
+    backgroundColor: "#DDDDDD",
     flex: 1,
     alignItems: "center",
     justifyContent: "center",

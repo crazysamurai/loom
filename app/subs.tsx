@@ -1,34 +1,69 @@
-import { StyleSheet, Text, View, Image, Pressable, ScrollView } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import ChannelCard from "../src/components/ChannelCard";
 import AddChannelInput from "../src/components/AddChannelInput";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
+import { fetchChannelByhandle } from "../src/services/ytservice";
+import { formatSubscribers } from "../src/utils/formatSubscribers";
 
 export default function subs() {
-  const [channels, setChannels] = useState([
-    {
-      id: 1,
-      name: "Deshbhakt",
-      handle: "@deshbhakt",
-      subscribers: "6.65M subscribers",
-      image:
-        "https://yt3.googleusercontent.com/OZXhQ0ekBJseGOgV00O0czWxMxp3cy1fKJ8KH5lh7FY9NOlx2elF6KraO-hISusYuHZQVz9f=s160-c-k-c0x00ffffff-no-rj",
-    },
-  ]);
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [error, setError] = useState("");
 
-  function addChannel(value: string) {
-    const newChannel = {
-      id: Date.now(),
-      name: value,
-      handle: value.startsWith("@") ? value : `@${value}`,
+  //load channels upon app start
+  useEffect(() => {
+    async function fetchChannels() {
+      const savedChannels = await loadChannels();
+      if (savedChannels.length > 0) {
+        setChannels(savedChannels);
+      }
+    }
+    fetchChannels();
+  }, []);
 
-      subscribers: "Unknown subscribers",
+  //save channels to storage everytime it's updated
+  useEffect(() => {
+    saveChannels(channels);
+  }, [channels]);
 
-      image: "",
-    };
+  async function addChannel(handle: string) {
+    if (channels.length > 0) {
+      for (let channel of channels) {
+        if (channel.handle.toLowerCase() === handle.toLowerCase()) {
+          setError("Channel already exists");
+          return;
+        }
+      }
+    }
+    if (channels.length >= 12) {
+      setError("Maximum 12 channels allowed");
+      return;
+    }
+    setError("");
+    try {
+      const channelData: Channel = await fetchChannelByhandle(handle);
+      if (!channelData) return;
+      const newChannel = {
+        id: channelData.id,
+        name: channelData.name,
+        handle: `@${channelData.handle}`,
 
-    setChannels([...channels, newChannel]);
+        subscribers: `${formatSubscribers(channelData.subscribers)} Subscribers`,
+
+        image: channelData.image,
+      };
+
+      setChannels([...channels, newChannel]);
+    } catch (err) {
+      if (err instanceof Error) {
+        if (err.message === "Network request failed") {
+          setError("No internet connection");
+        } else {
+          setError(err.message);
+        }
+      }
+    }
   }
-
   function removeChannel(id: number) {
     const filteredChannels = channels.filter((channel) => channel.id !== id);
 
@@ -37,17 +72,24 @@ export default function subs() {
 
   return (
     <View style={styles.container}>
-      <AddChannelInput onAddChannel={addChannel} />
-      {channels.map((channel) => (
-        <ChannelCard
-          key={channel.id}
-          name={channel.name}
-          handle={channel.handle}
-          subscribers={channel.subscribers}
-          image={channel.image}
-          onRemove={() => removeChannel(channel.id)}
-        />
-      ))}
+      <AddChannelInput onAddChannel={addChannel} error={error} setError={setError} />
+      <FlatList
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingBottom: 40,
+        }}
+        data={channels}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <ChannelCard
+            name={item.name}
+            handle={item.handle}
+            subscribers={item.subscribers}
+            image={item.image}
+            onRemove={() => removeChannel(item.id)}
+          />
+        )}
+      />
     </View>
   );
 }
@@ -58,5 +100,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     rowGap: 20,
     backgroundColor: "#DDDDDD",
+  },
+  errorText: {
+    color: "red",
+    fontSize: 16,
   },
 });

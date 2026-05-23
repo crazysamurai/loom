@@ -20,15 +20,17 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
         ></Image>
       </View>
       <View style={styles.metadata}>
-        <Text style={styles.profileName}>{name}</Text>
+        <Text style={styles.profileName} numberOfLines={1}>
+          {name}
+        </Text>
         <Text style={styles.profileText}>{handle}</Text>
         <Text style={styles.profileText}>{subscribers}</Text>
       </View>
       <View
         style={{
-          //borderWidth: 2,
+          // borderWidth: 2,
           height: 80,
-          marginLeft: 10,
+          marginHorizontal: 10,
           justifyContent: "center",
           alignItems: "center",
         }}
@@ -63,7 +65,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginHorizontal: 20,
     marginVertical: 10,
-    height: 100,
+    minHeight: 100,
     //justifyContent: "center",
     alignItems: "center",
   },
@@ -86,13 +88,11 @@ const styles = StyleSheet.create({
   profileText: {
     color: "#AAAAAA",
     fontSize: 16,
-    fontWeight: "medium",
+    fontWeight: "500",
   },
   metadata: {
-    //borderWidth: 2,
-    flexDirection: "column",
-    height: 80,
-    width: "60%",
+    flex: 1,
     justifyContent: "center",
+    marginHorizontal: 10,
   },
 });
