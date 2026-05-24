@@ -3,7 +3,7 @@ import ChannelCard from "../src/components/ChannelCard";
 import AddChannelInput from "../src/components/AddChannelInput";
 import { useState, useEffect } from "react";
 import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
-import { fetchChannelByhandle } from "../src/services/ytservice";
+import { fetchChannelByhandle } from "../src/services/ytService";
 import { formatSubscribers } from "../src/utils/formatSubscribers";
 
 export default function subs() {
@@ -51,6 +51,7 @@ export default function subs() {
         subscribers: `${formatSubscribers(channelData.subscribers)} Subscribers`,
 
         image: channelData.image,
+        uploadsPlaylistId: channelData.uploadsPlaylistId,
       };
 
       setChannels([...channels, newChannel]);

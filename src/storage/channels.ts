@@ -6,6 +6,7 @@ export type Channel = {
   handle: string;
   subscribers: string;
   image: string;
+  uploadsPlaylistId: string;
 };
 
 const KEY = "channels";
