@@ -82,8 +82,8 @@ const styles = StyleSheet.create({
   },
   profileImg: {
     borderRadius: 100,
-    width: 80,
-    height: 80,
+    width: 60,
+    height: 60,
   },
   profileText: {
     color: "#AAAAAA",

@@ -1,30 +1,37 @@
 import { StyleSheet, Text, View, Image } from "react-native";
+import type { Video } from "../services/ytService";
+import { formatUploadDate } from "../utils/formatUploadDate";
 
-export default function ThumbnailCard() {
+type Props = {
+  video: Video;
+};
+
+export default function ThumbnailCard({ video }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.thumbnail}>
         <Image
           source={{
-            uri: "",
+            uri: video.thumbnail,
           }}
+          style={styles.thumbnail}
         ></Image>
       </View>
       <View style={styles.about}>
         <Image
           source={{
-            uri: "",
+            uri: video.avatar,
           }}
           style={styles.profileImg}
         ></Image>
 
         <View style={styles.metadata}>
           <Text style={styles.profileName} numberOfLines={2}>
-            James May Decorates A 50ft Christmas Tree! | Man Lab Christmas Special
+            {video.title}
           </Text>
-          <Text style={styles.profileText}>channel name</Text>
-          <Text style={styles.profileText}>Time posted</Text>
-          <Text style={styles.duration}>22:34</Text>
+          <Text style={styles.profileText}>{video.channelTitle}</Text>
+          <Text style={styles.profileText}>{formatUploadDate(video.publishedAt)}</Text>
+          <Text style={styles.duration}>{video.formattedDuration}</Text>
         </View>
       </View>
     </View>
@@ -46,11 +53,13 @@ const styles = StyleSheet.create({
   },
   thumbnail: {
     // height: 220,
-    width: "100%",
+    width: "98%",
     aspectRatio: 16 / 9,
     marginVertical: 5,
     // borderWidth: 2,
     borderRadius: 6,
+    justifyContent: "center",
+    alignItems: "center",
   },
   about: {
     height: 100,
@@ -66,8 +75,8 @@ const styles = StyleSheet.create({
   },
   profileImg: {
     borderRadius: 100,
-    width: 80,
-    height: 80,
+    width: 60,
+    height: 60,
     backgroundColor: "black",
     marginHorizontal: 10,
   },
