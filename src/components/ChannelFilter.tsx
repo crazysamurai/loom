@@ -14,7 +14,7 @@ export default function ChannelFilter({
   setSelectedChannelId,
 }: Props) {
   return (
-    <View>
+    <View style={{ paddingLeft: 10 }}>
       <FlatList
         horizontal
         data={channels}

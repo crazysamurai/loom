@@ -35,14 +35,14 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
     <View
       style={{
         paddingHorizontal: 20,
-        paddingTop: 10,
+        // paddingTop: 10,
 
-        backgroundColor: "#FAFAFA",
-        borderColor: "#AAAAAA",
-        borderWidth: 4,
-        borderRadius: 12,
-        marginHorizontal: 20,
-        marginVertical: 10,
+        // backgroundColor: "#FAFAFA",
+        // borderColor: "#AAAAAA",
+        // borderWidth: 4,
+        // borderRadius: 12,
+        // marginHorizontal: 20,
+        // marginVertical: 10,
         minHeight: 100,
         justifyContent: "center",
       }}

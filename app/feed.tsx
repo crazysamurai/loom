@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import ThumbnailCard from "../src/components/ThumbnailCard";
 import { useState, useEffect } from "react";
 import type { Channel } from "../src/storage/channels";
@@ -101,16 +101,20 @@ export default function feed() {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#DDDDDD" }}>
-      <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
-      <ChannelFilter
-        channels={channels}
-        selectedChannelId={selectedChannelId}
-        setSelectedChannelId={setSelectedChannelId}
-      />
       <FlatList
         data={filteredVideos}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ThumbnailCard video={item} />}
+        ListHeaderComponent={
+          <View style={styles.filterCard}>
+            <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
+            <ChannelFilter
+              channels={channels}
+              selectedChannelId={selectedChannelId}
+              setSelectedChannelId={setSelectedChannelId}
+            />
+          </View>
+        }
         refreshing={loading}
         onRefresh={refreshVideos}
       />
@@ -118,4 +122,15 @@ export default function feed() {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  filterCard: {
+    borderWidth: 4,
+    borderRadius: 12,
+    borderColor: "#AAAAAA",
+    backgroundColor: "#FAFAFA",
+    minHeight: 200,
+    justifyContent: "center",
+    marginHorizontal: 20,
+    marginVertical: 10,
+  },
+});
