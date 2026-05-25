@@ -1,10 +1,12 @@
 import { Channel } from "../storage/channels";
 import { formatDuration } from "../utils/formatDuration";
+import { getDurationSeconds } from "../utils/formatDuration";
+
 const API_KEY = process.env.EXPO_PUBLIC_YOUTUBE_API_KEY;
 
 export type Video = {
   id: string;
-  channelId: string;
+  channelId: number;
   avatar: string;
   title: string;
   thumbnail: string;
@@ -12,6 +14,7 @@ export type Video = {
   channelTitle: string;
   duration: string;
   formattedDuration: string;
+  durationSeconds: number;
 };
 
 export async function fetchChannelByhandle(handle: string) {
@@ -66,6 +69,7 @@ export async function fetchUploads(channel: Channel) {
     channelTitle: video.snippet.channelTitle,
     duration: durationList[index],
     formattedDuration: formatDuration(durationList[index]),
+    durationSeconds: getDurationSeconds(durationList[index]),
   }));
   // console.log(JSON.stringify(videos, null, 2));
   return videos;

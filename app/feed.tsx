@@ -5,7 +5,8 @@ import type { Channel } from "../src/storage/channels";
 import { loadChannels } from "../src/storage/channels";
 import { type Video, fetchUploads } from "../src/services/ytService";
 import { loadFeed, saveFeed } from "../src/storage/feed";
-import { getDurationSeconds } from "../src/utils/formatDuration";
+import CustomSlider from "../src/components/CustomSlider";
+import ChannelFilter from "../src/components/ChannelFilter";
 
 export default function feed() {
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -13,6 +14,18 @@ export default function feed() {
   const [videos, setVideos] = useState<Video[]>([]);
 
   const [loading, setLoading] = useState(false);
+
+  const [maxDuration, setMaxDuration] = useState(20);
+
+  const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null);
+
+  const filteredVideos = videos.filter((video) => {
+    const durationMatch = video.durationSeconds <= maxDuration * 60;
+
+    const channelMatch = selectedChannelId === null || video.channelId === selectedChannelId;
+
+    return durationMatch && channelMatch;
+  });
 
   //load channels upon app start
   useEffect(() => {
@@ -54,7 +67,7 @@ export default function feed() {
       }
 
       //filter out shorts
-      allVideos = allVideos.filter((video) => getDurationSeconds(video.duration) > 180);
+      allVideos = allVideos.filter((video) => video.durationSeconds > 180);
 
       //sort the videos by time they were published
       allVideos.sort(
@@ -88,8 +101,14 @@ export default function feed() {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#DDDDDD" }}>
+      <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
+      <ChannelFilter
+        channels={channels}
+        selectedChannelId={selectedChannelId}
+        setSelectedChannelId={setSelectedChannelId}
+      />
       <FlatList
-        data={videos}
+        data={filteredVideos}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ThumbnailCard video={item} />}
         refreshing={loading}
