@@ -2,12 +2,18 @@ import { Pressable, StyleSheet, Text, View, Image } from "react-native";
 import type { Video } from "../services/ytService";
 import { formatUploadDate } from "../utils/formatUploadDate";
 import { router } from "expo-router";
+import { Colors } from "../colors";
+import { useColorScheme } from "react-native";
 
 type Props = {
   video: Video;
 };
+// let theme = Colors.light;
 
 export default function ThumbnailCard({ video }: Props) {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+
   return (
     <Pressable
       onPress={() =>
@@ -19,7 +25,7 @@ export default function ThumbnailCard({ video }: Props) {
         })
       }
     >
-      <View style={styles.card}>
+      <View style={[{ backgroundColor: theme.surface, borderColor: theme.border }, styles.card]}>
         <View style={styles.thumbnail}>
           <Image
             source={{
@@ -37,12 +43,16 @@ export default function ThumbnailCard({ video }: Props) {
             style={styles.profileImg}
           ></Image>
 
-          <View style={styles.metadata}>
-            <Text style={styles.profileName} numberOfLines={2}>
+          <View style={[styles.metadata]}>
+            <Text style={[styles.profileName, { color: theme.text }]} numberOfLines={2}>
               {video.title}
             </Text>
-            <Text style={styles.profileText}>{video.channelTitle}</Text>
-            <Text style={styles.profileText}>{formatUploadDate(video.publishedAt)}</Text>
+            <Text style={[styles.profileText, { color: theme.textMuted }]}>
+              {video.channelTitle}
+            </Text>
+            <Text style={[styles.profileText, { color: theme.textMuted }]}>
+              {formatUploadDate(video.publishedAt)}
+            </Text>
           </View>
         </View>
       </View>
@@ -53,8 +63,6 @@ export default function ThumbnailCard({ video }: Props) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: "column",
-    backgroundColor: "#FAFAFA",
-    borderColor: "#AAAAAA",
     borderWidth: 4,
     borderRadius: 12,
     marginHorizontal: 20,
@@ -84,7 +92,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileName: {
-    color: "#333333",
     fontSize: 18,
     fontWeight: "500",
   },
@@ -92,11 +99,10 @@ const styles = StyleSheet.create({
     borderRadius: 100,
     width: 60,
     height: 60,
-    backgroundColor: "black",
+    // backgroundColor: "black",
     marginHorizontal: 10,
   },
   profileText: {
-    color: "#AAAAAA",
     fontSize: 14,
     fontWeight: "500",
   },

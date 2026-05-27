@@ -57,25 +57,29 @@ export async function fetchUploads(channel: Channel) {
   const videoList = data.items;
   const idString = videoList.map((video: any) => video.snippet.resourceId.videoId).join(",");
   //console.log(idString);
-  const durationList = await fetchVideoDuration(idString);
+  const durationsById = await fetchVideoDurations(idString);
 
-  const videos: Video[] = videoList.map((video: any, index: number) => ({
+  const videos: Video[] = videoList.map((video: any) => ({
     id: video.snippet.resourceId.videoId,
     channelId: video.snippet.channelId,
     avatar: channel.image,
     title: video.snippet.title,
-    thumbnail: video.snippet.thumbnails.maxres.url,
+    thumbnail:
+      video.snippet.thumbnails.maxres?.url ??
+      video.snippet.thumbnails.high?.url ??
+      video.snippet.thumbnails.medium?.url ??
+      video.snippet.thumbnails.default?.url,
     publishedAt: video.snippet.publishedAt,
     channelTitle: video.snippet.channelTitle,
-    duration: durationList[index],
-    formattedDuration: formatDuration(durationList[index]),
-    durationSeconds: getDurationSeconds(durationList[index]),
+    duration: durationsById[video.snippet.resourceId.videoId] ?? "",
+    formattedDuration: formatDuration(durationsById[video.snippet.resourceId.videoId]),
+    durationSeconds: getDurationSeconds(durationsById[video.snippet.resourceId.videoId]),
   }));
   // console.log(JSON.stringify(videos, null, 2));
   return videos;
 }
 
-export async function fetchVideoDuration(idString: string) {
+export async function fetchVideoDurations(idString: string) {
   const url =
     `https://www.googleapis.com/youtube/v3/videos` +
     `?part=contentDetails,snippet` +
@@ -86,8 +90,26 @@ export async function fetchVideoDuration(idString: string) {
   if (!data.items || data.items.length === 0) {
     throw new Error("Unable to fetch uploads");
   }
-  let durationList;
   const videoList = data.items;
-  durationList = videoList.map((video: any) => video.contentDetails.duration);
-  return durationList;
+
+  const durationByIdArray = videoList.map((video: any) => [
+    video.id,
+    video.contentDetails?.duration ?? "",
+  ]);
+  // creates an array of pairs:
+  // [
+  //   ["abc123", "PT4M12S"],
+  //   ["xyz789", "PT1H2M5S"],
+  //   ["def456", ""]
+  // ]
+
+  const durationByIdObj: Record<string, string> = Object.fromEntries(durationByIdArray);
+  // converts those pairs into an object:
+  // {
+  //   abc123: "PT4M12S",
+  //   xyz789: "PT1H2M5S",
+  //   def456: ""
+  // }
+
+  return durationByIdObj;
 }

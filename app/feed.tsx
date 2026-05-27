@@ -7,8 +7,15 @@ import { type Video, fetchUploads } from "../src/services/ytService";
 import { loadFeed, saveFeed } from "../src/storage/feed";
 import CustomSlider from "../src/components/CustomSlider";
 import ChannelFilter from "../src/components/ChannelFilter";
+import PageView from "../src/components/PageView";
+import { Colors } from "../src/colors";
+import { useColorScheme } from "react-native";
 
 export default function feed() {
+  //theme
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+
   const [channels, setChannels] = useState<Channel[]>([]);
 
   const [videos, setVideos] = useState<Video[]>([]);
@@ -86,27 +93,30 @@ export default function feed() {
   // console.log(JSON.stringify(videos, null, 2));
   if (loading) {
     return (
-      <View
+      <PageView
         style={{
-          flex: 1,
           justifyContent: "center",
           alignItems: "center",
-          backgroundColor: "#DDDDDD",
         }}
       >
         <ActivityIndicator size="small" />
-      </View>
+      </PageView>
     );
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#DDDDDD" }}>
+    <PageView>
       <FlatList
         data={filteredVideos}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <ThumbnailCard video={item} />}
         ListHeaderComponent={
-          <View style={styles.filterCard}>
+          <View
+            style={[
+              styles.filterCard,
+              { borderColor: theme.border, backgroundColor: theme.surface },
+            ]}
+          >
             <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
             <ChannelFilter
               channels={channels}
@@ -118,7 +128,7 @@ export default function feed() {
         refreshing={loading}
         onRefresh={refreshVideos}
       />
-    </View>
+    </PageView>
   );
 }
 
@@ -126,8 +136,6 @@ const styles = StyleSheet.create({
   filterCard: {
     borderWidth: 4,
     borderRadius: 12,
-    borderColor: "#AAAAAA",
-    backgroundColor: "#FAFAFA",
     minHeight: 200,
     justifyContent: "center",
     marginHorizontal: 20,

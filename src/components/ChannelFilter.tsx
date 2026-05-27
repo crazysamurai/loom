@@ -1,5 +1,7 @@
-import { StyleSheet, Text, View, FlatList, Image, Pressable } from "react-native";
+import { StyleSheet, View, FlatList, Image, Pressable } from "react-native";
 import type { Channel } from "../storage/channels";
+import { Colors } from "../colors";
+import { useColorScheme } from "react-native";
 
 type Props = {
   channels: Channel[];
@@ -13,6 +15,10 @@ export default function ChannelFilter({
   selectedChannelId,
   setSelectedChannelId,
 }: Props) {
+  //theme
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+
   return (
     <View style={{ paddingLeft: 10 }}>
       <FlatList
@@ -38,7 +44,7 @@ export default function ChannelFilter({
                 borderWidth: 4,
                 borderRadius: 100,
                 justifyContent: "space-between",
-                borderColor: selectedChannelId === item.id ? "#FF8073" : "transparent",
+                borderColor: selectedChannelId === item.id ? theme.accent : "transparent",
               }}
             ></Image>
           </Pressable>

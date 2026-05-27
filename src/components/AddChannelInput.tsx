@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { Colors } from "../colors";
+import { useColorScheme } from "react-native";
 
 type Props = {
   onAddChannel: (input: string) => void;
@@ -8,6 +10,9 @@ type Props = {
 };
 
 export default function AddChannelInput({ onAddChannel, error, setError }: Props) {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+
   const [input, setInput] = useState("");
 
   function handleAdd() {
@@ -31,18 +36,25 @@ export default function AddChannelInput({ onAddChannel, error, setError }: Props
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Add Channel</Text>
+      <Text style={[styles.label, { color: theme.title }]}>Add Channel</Text>
 
       <TextInput
         placeholder="@ChannelHandle"
         placeholderTextColor="#888"
         value={input}
         onChangeText={setInput}
-        style={styles.input}
+        style={[
+          styles.input,
+          {
+            backgroundColor: theme.inputBackground,
+            borderColor: theme.tabIconDefault,
+            color: theme.text,
+          },
+        ]}
       />
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
-      <Pressable style={styles.button} onPress={handleAdd}>
-        <Text style={styles.buttonText}>Add</Text>
+      {error ? <Text style={{ color: theme.error }}>{error}</Text> : null}
+      <Pressable style={[styles.button, { backgroundColor: theme.tabBar }]} onPress={handleAdd}>
+        <Text style={[styles.buttonText, { color: theme.text }]}>Add</Text>
       </Pressable>
     </View>
   );
@@ -57,30 +69,25 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#222",
     marginBottom: 12,
   },
 
   input: {
-    backgroundColor: "#E5E5E5",
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
     borderWidth: 2,
-    borderColor: "#A3A3A3",
   },
 
   button: {
     marginTop: 12,
-    backgroundColor: "#222",
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: "center",
   },
 
   buttonText: {
-    color: "white",
     fontSize: 16,
     fontWeight: "600",
   },

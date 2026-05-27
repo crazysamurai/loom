@@ -1,0 +1,53 @@
+const palette = {
+  lightCream: "#FFFDF6",
+  cream: "#FCF9EA",
+  lightestGreen: "#ECFAE5",
+  lighterGreen: "#DDF6D2",
+  green: "#CAE8BD",
+  mint: "#BADFDB",
+  coral: "#FFA4A4",
+  blush: "#FFBDBD",
+  black: "#000000",
+  white: "#FFFFFF",
+};
+
+export const Colors = {
+  light: {
+    background: palette.lightCream,
+    surface: palette.lightestGreen,
+    tabBar: palette.green,
+    surfaceMuted: "#F7F1DD",
+    text: "#1F2524",
+    textMuted: "#66716F",
+    border: palette.lighterGreen,
+    tint: palette.coral,
+    accent: palette.blush,
+    tabIconDefault: "#7B8583",
+    tabIconSelected: palette.black,
+    inputBackground: palette.lightCream,
+    error: "#C83E3E",
+    trackMax: "#E9E8E8",
+    trackMin: "#A3DE83",
+    title: "#A3DE83",
+  },
+  dark: {
+    background: palette.black,
+    surface: "#202117",
+    surfaceMuted: "#1C1C1C",
+    tabBar: "#383A28",
+    text: palette.cream,
+    textMuted: "#B8C7C5",
+    border: "transparent",
+    tint: palette.coral,
+    accent: palette.blush,
+    tabIconDefault: "#939869",
+    tabIconSelected: "#F5FEAF",
+    inputBackground: "#181818",
+    error: "#FF8A8A",
+    trackMax: "#727652",
+    trackMin: "#F5FEAF",
+    title: "#939869",
+  },
+};
+
+export { palette };

@@ -5,8 +5,14 @@ import { useState, useEffect } from "react";
 import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
 import { fetchChannelByhandle } from "../src/services/ytService";
 import { formatSubscribers } from "../src/utils/formatSubscribers";
+import { Colors } from "../src/colors";
+import { useColorScheme } from "react-native";
+import PageView from "../src/components/PageView";
 
 export default function subs() {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+
   const [channels, setChannels] = useState<Channel[]>([]);
   const [error, setError] = useState("");
 
@@ -72,7 +78,7 @@ export default function subs() {
   }
 
   return (
-    <View style={styles.container}>
+    <PageView style={styles.container}>
       <AddChannelInput onAddChannel={addChannel} error={error} setError={setError} />
       <FlatList
         style={{ flex: 1 }}
@@ -91,7 +97,7 @@ export default function subs() {
           />
         )}
       />
-    </View>
+    </PageView>
   );
 }
 
@@ -100,7 +106,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     rowGap: 20,
-    backgroundColor: "#DDDDDD",
   },
   errorText: {
     color: "red",

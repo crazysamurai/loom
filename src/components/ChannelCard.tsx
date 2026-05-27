@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View, Image, Pressable } from "react-native";
+import { Colors } from "../colors";
+import { useColorScheme } from "react-native";
 
 type Props = {
   name: string;
@@ -9,8 +11,11 @@ type Props = {
 };
 
 export default function ChannelCard({ name, handle, subscribers, image, onRemove }: Props) {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={{ marginHorizontal: 10 }}>
         <Image
           source={{
@@ -20,11 +25,11 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
         ></Image>
       </View>
       <View style={styles.metadata}>
-        <Text style={styles.profileName} numberOfLines={1}>
+        <Text style={[styles.profileName, { color: theme.text }]} numberOfLines={1}>
           {name}
         </Text>
-        <Text style={styles.profileText}>{handle}</Text>
-        <Text style={styles.profileText}>{subscribers}</Text>
+        <Text style={[styles.profileText, { color: theme.textMuted }]}>{handle}</Text>
+        <Text style={[styles.profileText, { color: theme.textMuted }]}>{subscribers}</Text>
       </View>
       <View
         style={{
@@ -38,16 +43,23 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
         <Pressable
           style={{
             borderWidth: 4,
-            borderColor: "#AAAAAA",
+            borderColor: theme.tabIconDefault,
             borderRadius: 100,
-            height: 40,
-            width: 40,
+            height: 38,
+            width: 38,
             justifyContent: "center",
             alignItems: "center",
           }}
           onPress={onRemove}
         >
-          <Text style={{ fontWeight: "bold", fontSize: 24, textAlign: "center", color: "#AAAAAA" }}>
+          <Text
+            style={{
+              fontWeight: "bold",
+              fontSize: 20,
+              textAlign: "center",
+              color: theme.tabIconDefault,
+            }}
+          >
             X
           </Text>
         </Pressable>
@@ -59,26 +71,16 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
-    backgroundColor: "#FAFAFA",
-    borderColor: "#AAAAAA",
     borderWidth: 4,
     borderRadius: 12,
     marginHorizontal: 20,
     marginVertical: 10,
     minHeight: 100,
-    //justifyContent: "center",
     alignItems: "center",
   },
   profileName: {
-    color: "#333333",
     fontSize: 24,
     fontWeight: "600",
-  },
-  channelCount: {
-    color: "#F7BECC",
-    fontSize: 18,
-    fontWeight: "bold",
-    textAlign: "center",
   },
   profileImg: {
     borderRadius: 100,
@@ -86,7 +88,6 @@ const styles = StyleSheet.create({
     height: 60,
   },
   profileText: {
-    color: "#AAAAAA",
     fontSize: 16,
     fontWeight: "500",
   },

@@ -3,10 +3,16 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { Colors } from "../src/colors";
+import { useColorScheme } from "react-native";
 
 export default function TabLayout() {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  // console.log(colorScheme);
+
   return (
-    <GestureHandlerRootView style={{ backgroundColor: "#DDDDDD", flex: 1 }}>
+    <GestureHandlerRootView style={{ backgroundColor: theme.background, flex: 1 }}>
       <StatusBar style="auto" />
 
       <SafeAreaView style={{ flex: 1 }}>
@@ -15,20 +21,26 @@ export default function TabLayout() {
             headerShown: false,
 
             tabBarStyle: {
-              backgroundColor: "#111",
+              backgroundColor: theme.tabBar,
               borderTopWidth: 0,
             },
 
-            tabBarActiveTintColor: "#fff",
+            tabBarActiveTintColor: theme.tabIconSelected,
 
-            tabBarInactiveTintColor: "#666",
+            tabBarInactiveTintColor: theme.tabIconDefault,
+            tabBarLabelStyle: {
+              fontSize: 12,
+              fontWeight: "normal",
+            },
           }}
         >
           <Tabs.Screen
             name="feed"
             options={{
               title: "Videos",
-              tabBarIcon: () => <MaterialIcons name="play-arrow" size={24} color="white" />,
+              tabBarIcon: ({ color }) => (
+                <MaterialIcons name="play-arrow" size={24} color={color} />
+              ),
             }}
           />
 
@@ -43,7 +55,9 @@ export default function TabLayout() {
             name="subs"
             options={{
               title: "Channels",
-              tabBarIcon: () => <MaterialIcons name="subscriptions" size={24} color="white" />,
+              tabBarIcon: ({ color }) => (
+                <MaterialIcons name="subscriptions" size={24} color={color} />
+              ),
             }}
           />
 
@@ -51,7 +65,7 @@ export default function TabLayout() {
             name="settings"
             options={{
               title: "Settings",
-              tabBarIcon: () => <MaterialIcons name="settings" size={24} color="white" />,
+              tabBarIcon: ({ color }) => <MaterialIcons name="settings" size={24} color={color} />,
             }}
           />
 

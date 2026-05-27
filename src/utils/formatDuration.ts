@@ -1,5 +1,9 @@
-export function formatDuration(isoDuration: string) {
-  const match = isoDuration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+const DURATION_REGEX = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/;
+
+export function formatDuration(isoDuration?: string | null) {
+  if (!isoDuration) return "0:00";
+
+  const match = isoDuration.match(DURATION_REGEX);
 
   if (!match) return "0:00";
 
@@ -16,8 +20,10 @@ export function formatDuration(isoDuration: string) {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function getDurationSeconds(isoDuration: string) {
-  const match = isoDuration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+export function getDurationSeconds(isoDuration?: string | null) {
+  if (!isoDuration) return 0;
+
+  const match = isoDuration.match(DURATION_REGEX);
 
   if (!match) return 0;
 
