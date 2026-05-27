@@ -1,16 +1,15 @@
 import { Pressable, StyleSheet, Text, View, Image } from "react-native";
 import type { Video } from "../services/ytService";
-import { formatUploadDate } from "../utils/formatUploadDate";
 import { router } from "expo-router";
 import { Colors } from "../colors";
 import { useColorScheme } from "react-native";
+import { memo } from "react";
 
 type Props = {
   video: Video;
 };
-// let theme = Colors.light;
 
-export default function ThumbnailCard({ video }: Props) {
+function ThumbnailCard({ video }: Props) {
   const colorScheme = useColorScheme();
   const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
 
@@ -51,7 +50,7 @@ export default function ThumbnailCard({ video }: Props) {
               {video.channelTitle}
             </Text>
             <Text style={[styles.profileText, { color: theme.textMuted }]}>
-              {formatUploadDate(video.publishedAt)}
+              {video.publishedAtFormatted}
             </Text>
           </View>
         </View>
@@ -59,6 +58,10 @@ export default function ThumbnailCard({ video }: Props) {
     </Pressable>
   );
 }
+
+// useMemo = remember a value
+// memo    = remember a component render
+export default memo(ThumbnailCard);
 
 const styles = StyleSheet.create({
   card: {

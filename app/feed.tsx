@@ -1,6 +1,6 @@
 import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
 import ThumbnailCard from "../src/components/ThumbnailCard";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import type { Channel } from "../src/storage/channels";
 import { loadChannels } from "../src/storage/channels";
 import { type Video, fetchUploads } from "../src/services/ytService";
@@ -10,6 +10,7 @@ import ChannelFilter from "../src/components/ChannelFilter";
 import PageView from "../src/components/PageView";
 import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
+import { Profiler } from "react";
 
 export default function feed() {
   //theme
@@ -26,13 +27,16 @@ export default function feed() {
 
   const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null);
 
-  const filteredVideos = videos.filter((video) => {
-    const durationMatch = video.durationSeconds <= maxDuration * 60;
+  //filter out videos based on duration slider and channel filter
+  const filteredVideos = useMemo(() => {
+    return videos.filter((video) => {
+      const durationMatch = video.durationSeconds <= maxDuration * 60;
 
-    const channelMatch = selectedChannelId === null || video.channelId === selectedChannelId;
+      const channelMatch = selectedChannelId === null || video.channelId === selectedChannelId;
 
-    return durationMatch && channelMatch;
-  });
+      return durationMatch && channelMatch;
+    });
+  }, [maxDuration, selectedChannelId, videos]);
 
   //load channels upon app start
   useEffect(() => {
@@ -90,6 +94,10 @@ export default function feed() {
     }
   }
 
+  const renderVideoItem = useCallback(({ item }: { item: Video }) => {
+    return <ThumbnailCard video={item} />;
+  }, []);
+
   // console.log(JSON.stringify(videos, null, 2));
   if (loading) {
     return (
@@ -106,28 +114,38 @@ export default function feed() {
 
   return (
     <PageView>
-      <FlatList
-        data={filteredVideos}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ThumbnailCard video={item} />}
-        ListHeaderComponent={
-          <View
-            style={[
-              styles.filterCard,
-              { borderColor: theme.border, backgroundColor: theme.surface },
-            ]}
-          >
-            <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
-            <ChannelFilter
-              channels={channels}
-              selectedChannelId={selectedChannelId}
-              setSelectedChannelId={setSelectedChannelId}
-            />
-          </View>
-        }
-        refreshing={loading}
-        onRefresh={refreshVideos}
-      />
+      <Profiler
+        id="FeedList"
+        onRender={(id, phase, actualDuration, baseDuration) => {
+          console.log(id, phase, {
+            actualDuration,
+            baseDuration,
+          });
+        }}
+      >
+        <FlatList
+          data={filteredVideos}
+          keyExtractor={(item) => item.id}
+          renderItem={renderVideoItem}
+          ListHeaderComponent={
+            <View
+              style={[
+                styles.filterCard,
+                { borderColor: theme.border, backgroundColor: theme.surface },
+              ]}
+            >
+              <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
+              <ChannelFilter
+                channels={channels}
+                selectedChannelId={selectedChannelId}
+                setSelectedChannelId={setSelectedChannelId}
+              />
+            </View>
+          }
+          refreshing={loading}
+          onRefresh={refreshVideos}
+        />
+      </Profiler>
     </PageView>
   );
 }

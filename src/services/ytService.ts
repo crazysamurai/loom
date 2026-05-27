@@ -1,6 +1,7 @@
 import { Channel } from "../storage/channels";
 import { formatDuration } from "../utils/formatDuration";
 import { getDurationSeconds } from "../utils/formatDuration";
+import { formatUploadDate } from "../utils/formatUploadDate";
 
 const API_KEY = process.env.EXPO_PUBLIC_YOUTUBE_API_KEY;
 
@@ -11,6 +12,7 @@ export type Video = {
   title: string;
   thumbnail: string;
   publishedAt: string;
+  publishedAtFormatted: string;
   channelTitle: string;
   duration: string;
   formattedDuration: string;
@@ -70,6 +72,7 @@ export async function fetchUploads(channel: Channel) {
       video.snippet.thumbnails.medium?.url ??
       video.snippet.thumbnails.default?.url,
     publishedAt: video.snippet.publishedAt,
+    publishedAtFormatted: formatUploadDate(video.snippet.publishedAt),
     channelTitle: video.snippet.channelTitle,
     duration: durationsById[video.snippet.resourceId.videoId] ?? "",
     formattedDuration: formatDuration(durationsById[video.snippet.resourceId.videoId]),
