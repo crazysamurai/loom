@@ -19,7 +19,7 @@ function ThumbnailCard({ video }: Props) {
         router.push({
           pathname: "/player",
           params: {
-            videoId: video.id,
+            video: JSON.stringify(video),
           },
         })
       }

@@ -1,4 +1,4 @@
-export function formatSubscribers(count: string) {
+export function formatCount(count: string) {
   const num = Number(count);
 
   if (num >= 1_000_000) {

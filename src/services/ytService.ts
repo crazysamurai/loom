@@ -116,3 +116,17 @@ export async function fetchVideoDurations(idString: string) {
 
   return durationByIdObj;
 }
+
+export async function fetchVideoStats(id: string) {
+  const url =
+    `https://www.googleapis.com/youtube/v3/videos` +
+    `?part=snippet,contentDetails,statistics` +
+    `&id=${id}` +
+    `&key=${API_KEY}`;
+
+  const response = await fetch(url, { method: "GET" });
+  const data = await response.json();
+  const stats = data.items[0].statistics;
+
+  return stats;
+}

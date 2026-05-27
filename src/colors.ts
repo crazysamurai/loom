@@ -20,7 +20,7 @@ export const Colors = {
     surfaceMuted: "#F7F1DD",
     text: "#1F2524",
     textMuted: "#66716F",
-    border: palette.lighterGreen,
+    border: "transparent",
     tint: palette.coral,
     accent: palette.blush,
     tabIconDefault: "#7B8583",

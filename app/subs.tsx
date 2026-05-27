@@ -4,7 +4,7 @@ import AddChannelInput from "../src/components/AddChannelInput";
 import { useState, useEffect } from "react";
 import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
 import { fetchChannelByhandle } from "../src/services/ytService";
-import { formatSubscribers } from "../src/utils/formatSubscribers";
+import { formatCount } from "../src/utils/formatCount";
 import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
 import PageView from "../src/components/PageView";
@@ -54,7 +54,7 @@ export default function subs() {
         name: channelData.name,
         handle: `@${channelData.handle}`,
 
-        subscribers: `${formatSubscribers(channelData.subscribers)} Subscribers`,
+        subscribers: `${formatCount(channelData.subscribers)} Subscribers`,
 
         image: channelData.image,
         uploadsPlaylistId: channelData.uploadsPlaylistId,
@@ -83,7 +83,7 @@ export default function subs() {
       <FlatList
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingBottom: 40,
+          paddingBottom: 75,
         }}
         data={channels}
         keyExtractor={(item) => item.id.toString()}

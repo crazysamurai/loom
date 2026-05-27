@@ -12,6 +12,11 @@ import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
 import ThumbnailCardSkeleton from "../src/components/ThumbnailCardSkeleton";
 import FilterCardSkeleton from "../src/components/FilterCardSkeleton";
+import { useWindowDimensions } from "react-native";
+
+const FILTER_CARD_HEIGHT = 220;
+const THUMBNAIL_SKELETON_HEIGHT = 360;
+const TAB_BAR_OFFSET = 75;
 
 export default function feed() {
   //theme
@@ -27,6 +32,12 @@ export default function feed() {
   const [maxDuration, setMaxDuration] = useState(20);
 
   const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null);
+
+  //calculate the number of ThumbnailCardSkeletons required
+  const { height } = useWindowDimensions();
+  const skeletonCount = Math.ceil(
+    (height - FILTER_CARD_HEIGHT - TAB_BAR_OFFSET) / THUMBNAIL_SKELETON_HEIGHT,
+  );
 
   //filter out videos based on duration slider and channel filter
   const filteredVideos = useMemo(() => {
@@ -105,8 +116,8 @@ export default function feed() {
       <PageView>
         <FilterCardSkeleton />
 
-        {Array.from({ length: 4 }).map((_, index) => (
-          <ThumbnailCardSkeleton key={index} />
+        {Array.from({ length: Math.max(1, skeletonCount + 1) }).map((_, index) => (
+          <ThumbnailCardSkeleton key={index} /> // +1 to avoid empty space in case of tall screens
         ))}
       </PageView>
     );
@@ -116,6 +127,9 @@ export default function feed() {
     <PageView>
       <FlatList
         data={filteredVideos}
+        contentContainerStyle={{
+          paddingBottom: 75,
+        }}
         keyExtractor={(item) => item.id}
         renderItem={renderVideoItem}
         ListHeaderComponent={

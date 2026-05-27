@@ -22,6 +22,6 @@ export async function loadFeed() {
     return jsonValue != null ? JSON.parse(jsonValue) : [];
   } catch (e) {
     console.log("Error loading feed");
-    return [];
+    return null;
   }
 }
