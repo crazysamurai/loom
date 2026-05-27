@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
+import { BlurView } from "expo-blur";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -19,10 +20,19 @@ export default function TabLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-
             tabBarStyle: {
-              backgroundColor: theme.tabBar,
-              borderTopWidth: 0,
+              position: "absolute",
+              bottom: 10,
+              height: 55,
+              marginHorizontal: 20,
+              borderRadius: 25,
+              borderWidth: 2,
+              borderColor: theme.border,
+              // backgroundColor: theme.tabBar,
+              backgroundColor: theme.tabBarBlurred,
+              borderTopWidth: 2,
+              elevation: 10,
+              shadowOpacity: 0,
             },
 
             tabBarActiveTintColor: theme.tabIconSelected,
@@ -32,6 +42,17 @@ export default function TabLayout() {
               fontSize: 12,
               fontWeight: "normal",
             },
+            tabBarBackground: () => (
+              <BlurView
+                intensity={40}
+                tint={colorScheme === "dark" ? "dark" : "light"}
+                style={{
+                  flex: 1,
+                  borderRadius: 25,
+                  overflow: "hidden",
+                }}
+              />
+            ),
           }}
         >
           <Tabs.Screen

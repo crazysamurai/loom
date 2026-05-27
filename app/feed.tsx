@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import ThumbnailCard from "../src/components/ThumbnailCard";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import type { Channel } from "../src/storage/channels";
@@ -10,7 +10,8 @@ import ChannelFilter from "../src/components/ChannelFilter";
 import PageView from "../src/components/PageView";
 import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
-import { Profiler } from "react";
+import ThumbnailCardSkeleton from "../src/components/ThumbnailCardSkeleton";
+import FilterCardSkeleton from "../src/components/FilterCardSkeleton";
 
 export default function feed() {
   //theme
@@ -101,51 +102,40 @@ export default function feed() {
   // console.log(JSON.stringify(videos, null, 2));
   if (loading) {
     return (
-      <PageView
-        style={{
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <ActivityIndicator size="small" />
+      <PageView>
+        <FilterCardSkeleton />
+
+        {Array.from({ length: 4 }).map((_, index) => (
+          <ThumbnailCardSkeleton key={index} />
+        ))}
       </PageView>
     );
   }
 
   return (
     <PageView>
-      <Profiler
-        id="FeedList"
-        onRender={(id, phase, actualDuration, baseDuration) => {
-          console.log(id, phase, {
-            actualDuration,
-            baseDuration,
-          });
-        }}
-      >
-        <FlatList
-          data={filteredVideos}
-          keyExtractor={(item) => item.id}
-          renderItem={renderVideoItem}
-          ListHeaderComponent={
-            <View
-              style={[
-                styles.filterCard,
-                { borderColor: theme.border, backgroundColor: theme.surface },
-              ]}
-            >
-              <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
-              <ChannelFilter
-                channels={channels}
-                selectedChannelId={selectedChannelId}
-                setSelectedChannelId={setSelectedChannelId}
-              />
-            </View>
-          }
-          refreshing={loading}
-          onRefresh={refreshVideos}
-        />
-      </Profiler>
+      <FlatList
+        data={filteredVideos}
+        keyExtractor={(item) => item.id}
+        renderItem={renderVideoItem}
+        ListHeaderComponent={
+          <View
+            style={[
+              styles.filterCard,
+              { borderColor: theme.border, backgroundColor: theme.surface },
+            ]}
+          >
+            <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
+            <ChannelFilter
+              channels={channels}
+              selectedChannelId={selectedChannelId}
+              setSelectedChannelId={setSelectedChannelId}
+            />
+          </View>
+        }
+        refreshing={loading}
+        onRefresh={refreshVideos}
+      />
     </PageView>
   );
 }
