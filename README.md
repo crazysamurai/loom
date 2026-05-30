@@ -43,11 +43,8 @@ This project also serves as a learning experience for React Native, Expo, API in
   <img src="screenshots/feed-dark.png" width="250">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="screenshots/player-dark.png" width="250">
-<<<<<<< HEAD
-=======
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="screenshots/channels-dark.png" width="250">
->>>>>>> bcacc1e (changed version numbers for release)
 </p>
 
 ## Quick Start
