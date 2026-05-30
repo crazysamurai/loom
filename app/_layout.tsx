@@ -85,6 +85,7 @@ export default function TabLayout() {
           <Tabs.Screen
             name="settings"
             options={{
+              href: null,
               title: "Settings",
               tabBarIcon: ({ color }) => <MaterialIcons name="settings" size={24} color={color} />,
             }}
