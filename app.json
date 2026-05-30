@@ -3,7 +3,7 @@
     "name": "Loom",
     "scheme": "loomapp",
     "slug": "loom",
-    "version": "1.0.0",
+    "version": "0.1.0-alpha",
     "orientation": "portrait",
     "icon": "./assets/loom-logo.png",
     "userInterfaceStyle": "automatic",
@@ -17,6 +17,7 @@
       "supportsTablet": true
     },
     "android": {
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/loom-logo.png",
         "backgroundColor": "#FCF9EA"

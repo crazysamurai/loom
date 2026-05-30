@@ -1,6 +1,6 @@
 {
-  "name": "ytb",
-  "version": "1.0.0",
+  "name": "loom",
+  "version": "0.1.0-alpha",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
