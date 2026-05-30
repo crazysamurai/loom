@@ -41,3 +41,7 @@ yarn-error.*
 /ios
 /android
 
+#AI
+CLAUDE.md
+AGENTS.md
+.claude/
