@@ -45,10 +45,7 @@ This project also serves as a learning experience for React Native, Expo, API in
   <img src="screenshots/channels-dark.png" width="250">
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <img src="screenshots/player-dark.png" width="250">
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="screenshots/feed-dark-filter.png" width="250">
 </p>
----
 
 ## Quick Start
 
