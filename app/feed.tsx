@@ -1,6 +1,6 @@
 import { FlatList, StyleSheet, View } from "react-native";
 import ThumbnailCard from "../src/components/ThumbnailCard";
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import type { Channel } from "../src/storage/channels";
 import { loadChannels } from "../src/storage/channels";
 import { type Video, fetchUploads } from "../src/services/ytService";
@@ -14,6 +14,8 @@ import ThumbnailCardSkeleton from "../src/components/ThumbnailCardSkeleton";
 import FilterCardSkeleton from "../src/components/FilterCardSkeleton";
 import { useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { useNetworkState, getNetworkStateAsync } from "expo-network";
+import NetworkError from "../src/components/NetworkError";
 
 const FILTER_CARD_HEIGHT = 220;
 const THUMBNAIL_SKELETON_HEIGHT = 360;
@@ -35,6 +37,27 @@ export default function feed() {
   const [selectedChannelId, setSelectedChannelId] = useState<number | null>(
     null,
   );
+
+  const [error, setError] = useState("");
+
+  const [isOffline, setIsOffline] = useState(false);
+
+  //network handling
+  const networkState = useNetworkState();
+  useEffect(() => {
+    setIsOffline(networkState.isInternetReachable === false);
+  }, [networkState.isInternetReachable]);
+
+  async function retryConnection() {
+    setError("");
+    try {
+      await refreshVideos();
+      setIsOffline(false);
+    } catch (err) {
+      setError("Could not reach the server");
+      return;
+    }
+  }
 
   //calculate the number of ThumbnailCardSkeletons required
   const { height } = useWindowDimensions();
@@ -63,6 +86,10 @@ export default function feed() {
   useFocusEffect(
     useCallback(() => {
       async function handleFocus() {
+        const state = await getNetworkStateAsync();
+        setIsOffline(state.isInternetReachable === false);
+        if (state.isInternetReachable === false) return;
+
         let savedChannels: Channel[];
         try {
           savedChannels = await loadChannels();
@@ -145,7 +172,7 @@ export default function feed() {
       await saveFeed(allVideos);
     } catch (err) {
       console.log(`Failed to refresh Videos: `, err);
-      return;
+      throw err;
     } finally {
       setLoading(false);
     }
@@ -156,6 +183,11 @@ export default function feed() {
   }, []);
 
   // console.log(JSON.stringify(videos, null, 2));
+
+  if (isOffline) {
+    return <NetworkError retry={retryConnection} error={error} />;
+  }
+
   if (loading) {
     return (
       <PageView>

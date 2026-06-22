@@ -9,7 +9,11 @@ type Props = {
   setError: (msg: string) => void;
 };
 
-export default function AddChannelInput({ onAddChannel, error, setError }: Props) {
+export default function AddChannelInput({
+  onAddChannel,
+  error,
+  setError,
+}: Props) {
   const colorScheme = useColorScheme();
   const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
 
@@ -52,8 +56,11 @@ export default function AddChannelInput({ onAddChannel, error, setError }: Props
           },
         ]}
       />
-      {error ? <Text style={{ color: theme.error }}>{error}</Text> : null}
-      <Pressable style={[styles.button, { backgroundColor: theme.tabBar }]} onPress={handleAdd}>
+      {error ? <Text style={{ color: theme.tint }}>{error}</Text> : null}
+      <Pressable
+        style={[styles.button, { backgroundColor: theme.tabBar }]}
+        onPress={handleAdd}
+      >
         <Text style={[styles.buttonText, { color: theme.text }]}>Add</Text>
       </Pressable>
     </View>

@@ -1,4 +1,12 @@
-# LOOM
+<p align="center">
+  <img src="assets/loom-logo.png" alt="Loom Logo" width="180">
+</p>
+
+<h1 align="center">Loom</h1>
+
+<p align="center">
+  Follow creators, not algorithms.
+</p>
 
 A lightweight YouTube subscription feed built with React Native and Expo.
 
@@ -149,14 +157,11 @@ Please open an issue before making large changes so we can discuss the proposed 
 
 Planned features include:
 
-- A dedicated settings page
+- A dedicated settings page (in works)
 - Export and import user data
-- Improved video playback
 - Watch history
 - Advanced filtering options
-- Better caching controls
 - A fully native video player
-- Additional themes
 - A custom notification system
 
 ---
