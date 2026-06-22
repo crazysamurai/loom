@@ -2,39 +2,57 @@ import { View, StyleSheet, FlatList, Text } from "react-native";
 import YoutubePlayer from "react-native-youtube-iframe";
 import { useLocalSearchParams } from "expo-router";
 import * as ScreenOrientation from "expo-screen-orientation";
+import { useKeepAwake } from "expo-keep-awake";
 import PageView from "../src/components/PageView";
 import type { Video } from "../src/services/ytService";
 import VideoDetailsCard from "../src/components/VideoDetailsCard";
 import { loadFeed } from "../src/storage/feed";
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
+import { useFocusEffect } from "expo-router";
 import ThumbnailCard from "../src/components/ThumbnailCard";
 import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
 
 export default function Player() {
+  useKeepAwake();
   const colorScheme = useColorScheme();
   const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
 
   const { video } = useLocalSearchParams();
-  const parsedVideo: Video = JSON.parse(video as string);
-
+  let parsedVideo: Video;
+  try {
+    parsedVideo = JSON.parse(video as string);
+  } catch (err) {
+    throw new Error("failed to parse video, malformed string");
+  }
   const [videos, setVideos] = useState<Video[]>([]);
 
-  useEffect(() => {
-    async function fetchCachedVideos() {
-      const cachedVideos = await loadFeed();
-      if (cachedVideos) setVideos(cachedVideos.videos);
-    }
-    fetchCachedVideos();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      async function fetchCachedVideos() {
+        const cachedVideos = await loadFeed();
+        // console.log(cachedVideos);
+        if (cachedVideos) setVideos(cachedVideos.videos);
+      }
+      fetchCachedVideos();
+    }, []),
+  );
 
+  //filter videos from same channel
   const filteredVideos = useMemo(() => {
-    return videos.filter((video) => {
-      const channelMatch = video.channelId === parsedVideo.channelId && video.id !== parsedVideo.id;
+    const vidList = videos.filter((video) => {
+      const channelMatch =
+        video.channelId === parsedVideo.channelId &&
+        video.id !== parsedVideo.id;
       return channelMatch;
     });
+    // console.log(vidList);
+    return vidList;
   }, [parsedVideo.channelId, videos, parsedVideo.id]);
+
+  //show filtered videos from that channel
   const renderVideoItem = useCallback(({ item }: { item: Video }) => {
+    // console.log(item.channelTitle);
     return <ThumbnailCard video={item} />;
   }, []);
 
@@ -50,11 +68,22 @@ export default function Player() {
           controls: true,
         }}
         onFullScreenChange={async (isFullscreen: boolean) => {
-          if (isFullscreen) {
-            await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.LANDSCAPE);
-          } else {
-            await ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+          try {
+            if (isFullscreen) {
+              await ScreenOrientation.lockAsync(
+                ScreenOrientation.OrientationLock.LANDSCAPE,
+              );
+            } else {
+              await ScreenOrientation.lockAsync(
+                ScreenOrientation.OrientationLock.PORTRAIT_UP,
+              );
+            }
+          } catch (err) {
+            console.log("Problems with screen orientation: ", err);
           }
+        }}
+        onError={(error: string) => {
+          console.log("YouTube player error:", error);
         }}
       />
       <VideoDetailsCard video={parsedVideo} />

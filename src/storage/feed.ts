@@ -8,6 +8,9 @@ export async function saveFeed(videos: Video[]) {
     videos,
     timestamp: Date.now(),
   };
+  // videos.forEach((video) => {
+  //   console.log(video.channelTitle);
+  // });
   try {
     const jsonValue = JSON.stringify(payload);
     await AsyncStorage.setItem(KEY, jsonValue);
@@ -19,7 +22,7 @@ export async function saveFeed(videos: Video[]) {
 export async function loadFeed() {
   try {
     const jsonValue = await AsyncStorage.getItem(KEY);
-    return jsonValue != null ? JSON.parse(jsonValue) : [];
+    return jsonValue != null ? JSON.parse(jsonValue) : null;
   } catch (e) {
     console.log("Error loading feed");
     return null;

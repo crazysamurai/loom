@@ -6,7 +6,6 @@ import { useColorScheme } from "react-native";
 type Props = {
   channels: Channel[];
   selectedChannelId: number | null;
-
   setSelectedChannelId: (id: number | null) => void;
 };
 
@@ -44,7 +43,8 @@ export default function ChannelFilter({
                 borderWidth: 4,
                 borderRadius: 100,
                 justifyContent: "space-between",
-                borderColor: selectedChannelId === item.id ? theme.accent : "transparent",
+                borderColor:
+                  selectedChannelId === item.id ? theme.accent : "transparent",
               }}
             ></Image>
           </Pressable>

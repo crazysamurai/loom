@@ -26,13 +26,17 @@ export async function fetchChannelByhandle(handle: string) {
     `?part=snippet,statistics,contentDetails` +
     `&forHandle=${handle}` +
     `&key=${API_KEY}`;
-  const response = await fetch(url, { method: "GET" });
+  let response;
+  try {
+    response = await fetch(url, { method: "GET" });
+  } catch (err) {
+    throw new Error("Network Error, failed to fetch channel by handle");
+  }
   const data = await response.json();
   if (!data.items || data.items.length === 0) {
     throw new Error("Channel not found, please check the handle");
   }
   const channel = data.items[0];
-  // console.log(channel);
   return {
     id: channel.id,
     name: channel.snippet.title,
@@ -50,17 +54,27 @@ export async function fetchUploads(channel: Channel) {
     `&maxResults=10` +
     `&playlistId=${channel.uploadsPlaylistId}` +
     `&key=${API_KEY}`;
-  const response = await fetch(url, { method: "GET" });
+  let response;
+  try {
+    response = await fetch(url, { method: "GET" });
+  } catch (err) {
+    throw new Error("Network error, failed to fetch uploads");
+  }
   const data = await response.json();
   if (!data.items || data.items.length === 0) {
     throw new Error("Unable to fetch uploads");
   }
 
   const videoList = data.items;
-  const idString = videoList.map((video: any) => video.snippet.resourceId.videoId).join(",");
-  //console.log(idString);
-  const durationsById = await fetchVideoDurations(idString);
-
+  const idString = videoList
+    .map((video: any) => video.snippet.resourceId.videoId)
+    .join(",");
+  let durationsById;
+  try {
+    durationsById = await fetchVideoDurations(idString);
+  } catch (err) {
+    throw new Error(`Failed to fetch uploads: ` + err);
+  }
   const videos: Video[] = videoList.map((video: any) => ({
     id: video.snippet.resourceId.videoId,
     channelId: video.snippet.channelId,
@@ -75,10 +89,13 @@ export async function fetchUploads(channel: Channel) {
     publishedAtFormatted: formatUploadDate(video.snippet.publishedAt),
     channelTitle: video.snippet.channelTitle,
     duration: durationsById[video.snippet.resourceId.videoId] ?? "",
-    formattedDuration: formatDuration(durationsById[video.snippet.resourceId.videoId]),
-    durationSeconds: getDurationSeconds(durationsById[video.snippet.resourceId.videoId]),
+    formattedDuration: formatDuration(
+      durationsById[video.snippet.resourceId.videoId],
+    ),
+    durationSeconds: getDurationSeconds(
+      durationsById[video.snippet.resourceId.videoId],
+    ),
   }));
-  // console.log(JSON.stringify(videos, null, 2));
   return videos;
 }
 
@@ -88,7 +105,12 @@ export async function fetchVideoDurations(idString: string) {
     `?part=contentDetails,snippet` +
     `&id=${idString}` +
     `&key=${API_KEY}`;
-  const response = await fetch(url, { method: "GET" });
+  let response;
+  try {
+    response = await fetch(url, { method: "GET" });
+  } catch (err) {
+    throw new Error("Network error, failed to fetch video durations");
+  }
   const data = await response.json();
   if (!data.items || data.items.length === 0) {
     throw new Error("Unable to fetch uploads");
@@ -106,7 +128,8 @@ export async function fetchVideoDurations(idString: string) {
   //   ["def456", ""]
   // ]
 
-  const durationByIdObj: Record<string, string> = Object.fromEntries(durationByIdArray);
+  const durationByIdObj: Record<string, string> =
+    Object.fromEntries(durationByIdArray);
   // converts those pairs into an object:
   // {
   //   abc123: "PT4M12S",
@@ -124,8 +147,18 @@ export async function fetchVideoStats(id: string) {
     `&id=${id}` +
     `&key=${API_KEY}`;
 
-  const response = await fetch(url, { method: "GET" });
+  let response;
+  try {
+    response = await fetch(url, { method: "GET" });
+  } catch (err) {
+    throw new Error("Network Error, failed to fetch video stats");
+  }
   const data = await response.json();
+
+  if (!data.items || data.items.length === 0) {
+    throw new Error("Unable to fetch video stats");
+  }
+
   const stats = data.items[0].statistics;
 
   return stats;

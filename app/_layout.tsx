@@ -3,17 +3,26 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import * as SplashScreen from "expo-splash-screen";
 import { Colors } from "../src/colors";
 import { useColorScheme } from "react-native";
 import { BlurView } from "expo-blur";
 
+SplashScreen.preventAutoHideAsync();
+
+SplashScreen.setOptions({
+  duration: 1000,
+  fade: true,
+});
+
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
-  // console.log(colorScheme);
 
   return (
-    <GestureHandlerRootView style={{ backgroundColor: theme.background, flex: 1 }}>
+    <GestureHandlerRootView
+      style={{ backgroundColor: theme.background, flex: 1 }}
+    >
       <StatusBar style="auto" />
 
       <SafeAreaView style={{ flex: 1 }}>
@@ -56,19 +65,19 @@ export default function TabLayout() {
           }}
         >
           <Tabs.Screen
+            name="index"
+            options={{
+              href: null,
+            }}
+          />
+
+          <Tabs.Screen
             name="feed"
             options={{
               title: "Videos",
               tabBarIcon: ({ color }) => (
                 <MaterialIcons name="play-arrow" size={24} color={color} />
               ),
-            }}
-          />
-
-          <Tabs.Screen
-            name="index"
-            options={{
-              href: null,
             }}
           />
 
@@ -87,7 +96,9 @@ export default function TabLayout() {
             options={{
               href: null,
               title: "Settings",
-              tabBarIcon: ({ color }) => <MaterialIcons name="settings" size={24} color={color} />,
+              tabBarIcon: ({ color }) => (
+                <MaterialIcons name="settings" size={24} color={color} />
+              ),
             }}
           />
 

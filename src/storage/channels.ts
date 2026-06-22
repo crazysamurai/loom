@@ -15,8 +15,9 @@ export async function saveChannels(channels: Channel[]) {
   try {
     const jsonValue = JSON.stringify(channels);
     await AsyncStorage.setItem(KEY, jsonValue);
+    console.log("channels cache updated");
   } catch (e) {
-    console.log("Error saving channels", e);
+    throw new Error("Failed to save channels in cache");
   }
 }
 
@@ -25,7 +26,7 @@ export async function loadChannels() {
     const jsonValue = await AsyncStorage.getItem(KEY);
     return jsonValue != null ? JSON.parse(jsonValue) : [];
   } catch (e) {
-    console.log("Error loading Channels", e);
+    console.log("Failed to load channels from cache");
     return [];
   }
 }

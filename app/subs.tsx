@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, StyleSheet } from "react-native";
 import ChannelCard from "../src/components/ChannelCard";
 import AddChannelInput from "../src/components/AddChannelInput";
 import { useState, useEffect } from "react";
@@ -29,7 +29,15 @@ export default function subs() {
 
   //save channels to storage everytime it's updated
   useEffect(() => {
-    saveChannels(channels);
+    async function updateChannelsCache() {
+      try {
+        await saveChannels(channels);
+      } catch (err) {
+        console.log(err);
+        return;
+      }
+    }
+    updateChannelsCache();
   }, [channels]);
 
   async function addChannel(handle: string) {
@@ -63,7 +71,7 @@ export default function subs() {
       setChannels([...channels, newChannel]);
     } catch (err) {
       if (err instanceof Error) {
-        if (err.message === "Network request failed") {
+        if (err.message.startsWith("Network")) {
           setError("No internet connection");
         } else {
           setError(err.message);
@@ -79,7 +87,11 @@ export default function subs() {
 
   return (
     <PageView style={styles.container}>
-      <AddChannelInput onAddChannel={addChannel} error={error} setError={setError} />
+      <AddChannelInput
+        onAddChannel={addChannel}
+        error={error}
+        setError={setError}
+      />
       <FlatList
         style={{ flex: 1 }}
         contentContainerStyle={{
