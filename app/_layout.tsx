@@ -4,9 +4,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as SplashScreen from "expo-splash-screen";
-import { Colors } from "../src/colors";
-import { useColorScheme } from "react-native";
 import { BlurView } from "expo-blur";
+import { SettingsProvider, useSettings, useTheme } from "../src/settings/context";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -16,14 +15,18 @@ SplashScreen.setOptions({
 });
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  return <SettingsProvider><TabNavigator /></SettingsProvider>;
+}
+
+function TabNavigator() {
+  const { preferences } = useSettings();
+  const theme = useTheme();
 
   return (
     <GestureHandlerRootView
       style={{ backgroundColor: theme.background, flex: 1 }}
     >
-      <StatusBar style="auto" />
+      <StatusBar style={preferences.theme === "dark" ? "light" : "dark"} />
 
       <SafeAreaView style={{ flex: 1 }}>
         <Tabs
@@ -54,7 +57,7 @@ export default function TabLayout() {
             tabBarBackground: () => (
               <BlurView
                 intensity={40}
-                tint={colorScheme === "dark" ? "dark" : "light"}
+              tint={preferences.theme}
                 style={{
                   flex: 1,
                   borderRadius: 25,
@@ -74,7 +77,7 @@ export default function TabLayout() {
           <Tabs.Screen
             name="feed"
             options={{
-              title: "Videos",
+              title: "Feed",
               tabBarIcon: ({ color }) => (
                 <MaterialIcons name="play-arrow" size={24} color={color} />
               ),
@@ -94,7 +97,6 @@ export default function TabLayout() {
           <Tabs.Screen
             name="settings"
             options={{
-              href: null,
               title: "Settings",
               tabBarIcon: ({ color }) => (
                 <MaterialIcons name="settings" size={24} color={color} />
@@ -107,6 +109,10 @@ export default function TabLayout() {
             options={{
               href: null,
             }}
+          />
+          <Tabs.Screen
+            name="about"
+            options={{ href: null }}
           />
         </Tabs>
       </SafeAreaView>

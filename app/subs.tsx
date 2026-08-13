@@ -5,13 +5,12 @@ import { useState, useEffect } from "react";
 import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
 import { fetchChannelByhandle } from "../src/services/ytService";
 import { formatCount } from "../src/utils/formatCount";
-import { Colors } from "../src/colors";
-import { useColorScheme } from "react-native";
+import { useSettings, useTheme } from "../src/settings/context";
 import PageView from "../src/components/PageView";
 
 export default function subs() {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
+  const { preferences } = useSettings();
 
   const [channels, setChannels] = useState<Channel[]>([]);
   const [error, setError] = useState("");
@@ -49,7 +48,7 @@ export default function subs() {
         }
       }
     }
-    if (channels.length >= 12) {
+    if (channels.length >= preferences.maximumChannels) {
       setError("Maximum 12 channels allowed");
       return;
     }

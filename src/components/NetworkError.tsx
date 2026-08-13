@@ -1,7 +1,6 @@
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import PageView from "./PageView";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 type Params = {
@@ -10,8 +9,7 @@ type Params = {
 };
 
 export default function NetworkError({ retry, error }: Params) {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   return (
     <PageView>

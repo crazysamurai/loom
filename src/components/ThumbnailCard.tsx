@@ -1,8 +1,7 @@
 import { Pressable, StyleSheet, Text, View, Image } from "react-native";
 import type { Video } from "../services/ytService";
 import { router } from "expo-router";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 import { memo } from "react";
 
 type Props = {
@@ -10,8 +9,7 @@ type Props = {
 };
 
 function ThumbnailCard({ video }: Props) {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   return (
     <Pressable

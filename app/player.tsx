@@ -11,13 +11,11 @@ import { loadFeed } from "../src/storage/feed";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useFocusEffect } from "expo-router";
 import ThumbnailCard from "../src/components/ThumbnailCard";
-import { Colors } from "../src/colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../src/settings/context";
 
 export default function Player() {
   // useKeepAwake();
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   const { video } = useLocalSearchParams();
   let parsedVideo: Video;

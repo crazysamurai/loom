@@ -6,15 +6,13 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useEffect } from "react";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 
 const DURATION_MARKS = 6;
 const CHANNEL_AVATARS = 5;
 
 export default function FilterCardSkeleton() {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   const opacity = useSharedValue(0.45);
 

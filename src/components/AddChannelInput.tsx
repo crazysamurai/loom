@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 
 type Props = {
   onAddChannel: (input: string) => void;
@@ -14,8 +13,7 @@ export default function AddChannelInput({
   error,
   setError,
 }: Props) {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   const [input, setInput] = useState("");
 

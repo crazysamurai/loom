@@ -1,6 +1,5 @@
 import { StyleSheet, Text, View, Image, Pressable } from "react-native";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 
 type Props = {
   name: string;
@@ -11,8 +10,7 @@ type Props = {
 };
 
 export default function ChannelCard({ name, handle, subscribers, image, onRemove }: Props) {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>

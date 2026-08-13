@@ -8,8 +8,7 @@ import { loadFeed, saveFeed } from "../src/storage/feed";
 import CustomSlider from "../src/components/CustomSlider";
 import ChannelFilter from "../src/components/ChannelFilter";
 import PageView from "../src/components/PageView";
-import { Colors } from "../src/colors";
-import { useColorScheme } from "react-native";
+import { useSettings, useTheme } from "../src/settings/context";
 import ThumbnailCardSkeleton from "../src/components/ThumbnailCardSkeleton";
 import FilterCardSkeleton from "../src/components/FilterCardSkeleton";
 import { useWindowDimensions } from "react-native";
@@ -23,8 +22,8 @@ const TAB_BAR_OFFSET = 75;
 
 export default function feed() {
   //theme
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
+  const { preferences } = useSettings();
 
   const [channels, setChannels] = useState<Channel[]>([]);
 
@@ -32,7 +31,7 @@ export default function feed() {
 
   const [loading, setLoading] = useState(false);
 
-  const [maxDuration, setMaxDuration] = useState(20);
+  const [maxDuration, setMaxDuration] = useState(preferences.defaultDuration);
 
   const [selectedChannelId, setSelectedChannelId] = useState<number | null>(
     null,
@@ -155,7 +154,7 @@ export default function feed() {
     setLoading(true);
     try {
       for (let channel of activeChannels) {
-        const uploads = await fetchUploads(channel);
+        const uploads = await fetchUploads(channel, preferences.videosPerChannel);
         allVideos = [...allVideos, ...uploads];
       }
 
