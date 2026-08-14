@@ -1,28 +1,20 @@
 import { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, Link } from "expo-router";
-import { getNetworkStateAsync } from "expo-network";
 import PageView from "../src/components/PageView";
 import {
   getDurationOptions,
   type Preferences,
 } from "../src/settings/preferences";
 import { useSettings, useTheme } from "../src/settings/context";
-import { ytApiStatus } from "../src/services/netStatus";
+import {
+  checkNetworkStatus,
+  type NetworkStatus,
+} from "../src/services/netStatus";
 import { loadChannels } from "../src/storage/channels";
 
-type Status = "Checking…" | "Available" | "Unavailable";
 type PreferenceField = keyof Preferences;
 const maxDurations = [90, 100, 120, 140, 160, 180];
-
-async function withTimeout<T>(task: Promise<T>, timeout = 10000): Promise<T> {
-  return Promise.race([
-    task,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error("timeout")), timeout),
-    ),
-  ]);
-}
 
 export default function Settings() {
   const theme = useTheme();
@@ -31,31 +23,24 @@ export default function Settings() {
     {},
   );
   const updateQueue = useRef(Promise.resolve());
-  const [deviceStatus, setDeviceStatus] = useState<Status>("Checking…");
-  const [youtubeStatus, setYoutubeStatus] = useState<Status>("Checking…");
+  const [deviceStatus, setDeviceStatus] = useState<NetworkStatus>("Checking…");
+  const [youtubeStatus, setYoutubeStatus] = useState<NetworkStatus>("Checking…");
+  const [deviceGuidance, setDeviceGuidance] = useState<string>();
+  const [youtubeGuidance, setYoutubeGuidance] = useState<string>();
+  const checkId = useRef(0);
 
   const checkStatus = useCallback(async () => {
+    const currentCheck = ++checkId.current;
     setDeviceStatus("Checking…");
     setYoutubeStatus("Checking…");
-    let online = false;
-    try {
-      online =
-        (await withTimeout(getNetworkStateAsync())).isInternetReachable ===
-        true;
-    } catch {
-      online = false;
-    }
-    setDeviceStatus(online ? "Available" : "Unavailable");
-    if (!online) {
-      setYoutubeStatus("Unavailable");
-      return;
-    }
-    try {
-      const available = await withTimeout(ytApiStatus());
-      setYoutubeStatus(available ? "Available" : "Unavailable");
-    } catch {
-      setYoutubeStatus("Unavailable");
-    }
+    setDeviceGuidance(undefined);
+    setYoutubeGuidance(undefined);
+    const result = await checkNetworkStatus();
+    if (currentCheck !== checkId.current) return;
+    setDeviceStatus(result.device.status);
+    setDeviceGuidance(result.device.guidance);
+    setYoutubeStatus(result.youtube.status);
+    setYoutubeGuidance(result.youtube.guidance);
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -170,7 +155,13 @@ export default function Settings() {
           Connectivity
         </Text>
         <Text style={{ color: theme.text }}>Device: {deviceStatus}</Text>
+        {deviceGuidance ? (
+          <Text style={{ color: theme.text }}>{deviceGuidance}</Text>
+        ) : null}
         <Text style={{ color: theme.text }}>YouTube: {youtubeStatus}</Text>
+        {youtubeGuidance ? (
+          <Text style={{ color: theme.text }}>{youtubeGuidance}</Text>
+        ) : null}
         <Pressable onPress={checkStatus}>
           <Text style={[styles.link, { color: theme.title }]}>Check again</Text>
         </Pressable>
