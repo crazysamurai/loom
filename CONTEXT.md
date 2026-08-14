@@ -35,5 +35,5 @@ Whether Loom’s configured YouTube API request succeeds after device connectivi
 _Avoid_: Device connectivity
 
 **About**:
-A separate placeholder destination linked from Settings, not a bottom-navigation tab.
+A separate destination linked from Settings, not a bottom-navigation tab. It presents the product story, the app version, and a link to the source repository.
 _Avoid_: Settings content
