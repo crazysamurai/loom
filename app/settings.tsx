@@ -9,6 +9,7 @@ import {
 } from "../src/settings/preferences";
 import { useSettings, useTheme } from "../src/settings/context";
 import { ytApiStatus } from "../src/services/netStatus";
+import { loadChannels } from "../src/storage/channels";
 
 type Status = "Checking…" | "Available" | "Unavailable";
 type PreferenceField = keyof Preferences;
@@ -68,7 +69,9 @@ export default function Settings() {
   ) {
     const operation = updateQueue.current.then(async () => {
       setErrors((current) => ({ ...current, [field]: undefined }));
-      const nextError = await updatePreferences(change);
+      const channelCount =
+        field === "maximumChannels" ? (await loadChannels()).length : undefined;
+      const nextError = await updatePreferences(change, channelCount);
       if (nextError) {
         setErrors((current) => ({ ...current, [field]: nextError }));
       }

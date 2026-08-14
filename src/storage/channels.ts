@@ -11,6 +11,15 @@ export type Channel = {
 
 const KEY = "channels";
 
+export function validateChannelAddition(
+  channelCount: number,
+  maximumChannels: number,
+): string | null {
+  return channelCount >= maximumChannels
+    ? `Maximum ${maximumChannels} channels allowed`
+    : null;
+}
+
 export async function saveChannels(channels: Channel[]) {
   try {
     const jsonValue = JSON.stringify(channels);

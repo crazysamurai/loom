@@ -2,7 +2,12 @@ import { FlatList, StyleSheet } from "react-native";
 import ChannelCard from "../src/components/ChannelCard";
 import AddChannelInput from "../src/components/AddChannelInput";
 import { useState, useEffect } from "react";
-import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
+import {
+  Channel,
+  loadChannels,
+  saveChannels,
+  validateChannelAddition,
+} from "../src/storage/channels";
 import { fetchChannelByhandle } from "../src/services/ytService";
 import { formatCount } from "../src/utils/formatCount";
 import { useSettings, useTheme } from "../src/settings/context";
@@ -48,8 +53,12 @@ export default function subs() {
         }
       }
     }
-    if (channels.length >= preferences.maximumChannels) {
-      setError(`Maximum ${preferences.maximumChannels} channels allowed`);
+    const limitError = validateChannelAddition(
+      channels.length,
+      preferences.maximumChannels,
+    );
+    if (limitError) {
+      setError(limitError);
       return;
     }
     setError("");

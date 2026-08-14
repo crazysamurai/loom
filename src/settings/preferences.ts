@@ -173,7 +173,7 @@ export function validatePreferenceChange(
   if (!integerInRange(next.maximumChannels, 1, 15))
     return "Maximum channels must be between 1 and 15.";
   if (next.maximumChannels < channelCount)
-    return `Maximum channels cannot be below your ${channelCount} subscribed channels.`;
+    return `Maximum channels cannot be below your ${channelCount} subscribed channels. Remove channels first.`;
   if (!validTheme(next.theme)) return "Theme must be Light or Dark.";
   return null;
 }

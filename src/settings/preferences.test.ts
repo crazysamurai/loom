@@ -57,6 +57,14 @@ describe("preferences", () => {
     expect(await loadPreferences(fake)).toEqual(changed);
     expect(fake.setItemCalls).toBe(1);
   });
+  it("persists and restores a changed maximum channel count", async () => {
+    const fake = storage(null);
+    const changed = { ...prefs, maximumChannels: 15 };
+
+    await savePreferences(fake, changed);
+
+    expect(await loadPreferences(fake)).toEqual(changed);
+  });
   it.each([
     ["malformed JSON", "{"],
     ["invalid JSON shape", JSON.stringify([prefs])],
@@ -77,6 +85,20 @@ describe("preferences", () => {
     "accepts videos per channel within its range: %i",
     (videosPerChannel) => {
       expect(validatePreferenceChange(prefs, { videosPerChannel })).toBeNull();
+    },
+  );
+  it.each([1, 15])(
+    "accepts maximum channels at its integer boundaries: %i",
+    (maximumChannels) => {
+      expect(validatePreferenceChange(prefs, { maximumChannels })).toBeNull();
+    },
+  );
+  it.each([0, 1.5, 16])(
+    "rejects maximum channels outside its integer range: %i",
+    (maximumChannels) => {
+      expect(
+        validatePreferenceChange(prefs, { maximumChannels }),
+      ).toContain("Maximum channels");
     },
   );
   it.each([4, 5.5, 16])(
@@ -117,7 +139,8 @@ describe("preferences", () => {
   });
   it("validates cross-setting constraints", () => {
     expect(validatePreferenceChange(prefs, { maximumDuration: 90, defaultDuration: 120 })).toContain("default");
-    expect(validatePreferenceChange(prefs, { maximumChannels: 2 }, 3)).toContain("channels");
+    expect(validatePreferenceChange(prefs, { maximumChannels: 2 }, 3)).toMatch(/channels.*remove/i);
+    expect(validatePreferenceChange(prefs, { maximumChannels: 3 }, 3)).toBeNull();
     expect(validatePreferenceChange(prefs, { theme: "dark" })).toBeNull();
   });
   it("retains concurrent preference changes in the update queue", async () => {
