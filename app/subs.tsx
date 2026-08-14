@@ -18,6 +18,7 @@ export default function subs() {
   const { preferences } = useSettings();
 
   const [channels, setChannels] = useState<Channel[]>([]);
+  const [channelsLoaded, setChannelsLoaded] = useState(false);
   const [error, setError] = useState("");
 
   //load channels upon app start
@@ -27,12 +28,15 @@ export default function subs() {
       if (savedChannels.length > 0) {
         setChannels(savedChannels);
       }
+      setChannelsLoaded(true);
     }
     fetchChannels();
   }, []);
 
   //save channels to storage everytime it's updated
   useEffect(() => {
+    if (!channelsLoaded) return;
+
     async function updateChannelsCache() {
       try {
         await saveChannels(channels);
@@ -42,7 +46,7 @@ export default function subs() {
       }
     }
     updateChannelsCache();
-  }, [channels]);
+  }, [channels, channelsLoaded]);
 
   async function addChannel(handle: string) {
     if (channels.length > 0) {

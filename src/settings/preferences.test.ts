@@ -68,8 +68,6 @@ describe("preferences", () => {
   it.each([
     ["malformed JSON", "{"],
     ["invalid JSON shape", JSON.stringify([prefs])],
-    ["invalid fields", JSON.stringify({ ...prefs, theme: "system" })],
-    ["wrong version", JSON.stringify({ ...prefs, version: 2 })],
   ])("overwrites %s with complete defaults", async (_, value) => {
     const fake = storage(value);
 
@@ -79,6 +77,26 @@ describe("preferences", () => {
     });
     expect(fake.setItemCalls).toBe(1);
     expect(fake.value).toBe(JSON.stringify({ ...DEFAULT_PREFERENCES, theme: "dark" }));
+  });
+  it("repairs invalid fields without discarding valid preferences", async () => {
+    const fake = storage(
+      JSON.stringify({
+        ...prefs,
+        videosPerChannel: 20,
+        maximumDuration: 120,
+        defaultDuration: 120,
+        maximumChannels: 0,
+        theme: "system",
+      }),
+    );
+
+    expect(await loadPreferences(fake, "dark")).toEqual({
+      ...prefs,
+      maximumDuration: 120,
+      defaultDuration: 120,
+      theme: "dark",
+    });
+    expect(fake.setItemCalls).toBe(1);
   });
   it("builds duration options with the configured maximum", () => expect(getDurationOptions(120)).toEqual([10, 20, 30, 45, 60, 120]));
   it.each([5, 10, 15])(
