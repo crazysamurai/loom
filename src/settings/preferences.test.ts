@@ -1,24 +1,87 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PREFERENCES, getDurationOptions, loadPreferences, parsePreferences, savePreferences, validatePreferenceChange, type Preferences } from "./preferences";
+import { createPreferenceUpdateQueue, DEFAULT_PREFERENCES, getDurationOptions, loadPreferences, parsePreferences, savePreferences, validatePreferenceChange, type Preferences } from "./preferences";
 
-const storage = (value: string | null) => ({ value, async getItem() { return this.value; }, async setItem(_: string, next: string) { this.value = next; } });
+const storage = (value: string | null) => ({
+  value,
+  setItemCalls: 0,
+  async getItem() { return this.value; },
+  async setItem(_: string, next: string) {
+    this.setItemCalls += 1;
+    this.value = next;
+  },
+});
 const prefs: Preferences = { ...DEFAULT_PREFERENCES };
 
 describe("preferences", () => {
-  it("uses independent defaults for missing and malformed fields", () => {
-    const result = parsePreferences(JSON.stringify({ version: 99, videosPerChannel: 14, maximumDuration: 120, theme: "broken" }), "dark");
-    expect(result).toEqual({ ...DEFAULT_PREFERENCES, videosPerChannel: 14, maximumDuration: 120, theme: "dark" });
+  it("reports missing storage with system-theme defaults", () => {
+    expect(parsePreferences(null, "dark")).toEqual({
+      status: "missing",
+      preferences: { ...DEFAULT_PREFERENCES, theme: "dark" },
+    });
   });
-  it("loads and persists the versioned object", async () => {
+  it("persists defaults for empty storage using the system theme", async () => {
     const fake = storage(null);
-    expect(await loadPreferences(fake, "light")).toEqual(DEFAULT_PREFERENCES);
-    await savePreferences(fake, { ...prefs, theme: "dark" });
-    expect((await loadPreferences(fake)).theme).toBe("dark");
+    const defaults = { ...DEFAULT_PREFERENCES, theme: "dark" };
+
+    expect(await loadPreferences(fake, "dark")).toEqual(defaults);
+    expect(fake.setItemCalls).toBe(1);
+    expect(fake.value).toBe(JSON.stringify(defaults));
+  });
+  it("loads valid stored preferences unchanged without writing", async () => {
+    const saved = { ...prefs, theme: "dark" };
+    const fake = storage(JSON.stringify(saved));
+
+    expect(await loadPreferences(fake)).toEqual(saved);
+    expect(fake.setItemCalls).toBe(0);
+  });
+  it.each([
+    ["malformed JSON", "{"],
+    ["invalid JSON shape", JSON.stringify([prefs])],
+    ["invalid fields", JSON.stringify({ ...prefs, theme: "system" })],
+    ["wrong version", JSON.stringify({ ...prefs, version: 2 })],
+  ])("overwrites %s with complete defaults", async (_, value) => {
+    const fake = storage(value);
+
+    expect(await loadPreferences(fake, "dark")).toEqual({
+      ...DEFAULT_PREFERENCES,
+      theme: "dark",
+    });
+    expect(fake.setItemCalls).toBe(1);
+    expect(fake.value).toBe(JSON.stringify({ ...DEFAULT_PREFERENCES, theme: "dark" }));
   });
   it("builds duration options with the configured maximum", () => expect(getDurationOptions(120)).toEqual([10, 20, 30, 45, 60, 120]));
   it("validates cross-setting constraints", () => {
     expect(validatePreferenceChange(prefs, { maximumDuration: 90, defaultDuration: 120 })).toContain("default");
     expect(validatePreferenceChange(prefs, { maximumChannels: 2 }, 3)).toContain("channels");
     expect(validatePreferenceChange(prefs, { theme: "dark" })).toBeNull();
+  });
+  it("retains concurrent preference changes in the update queue", async () => {
+    const resolvers: Array<() => void> = [];
+    const saved: Preferences[] = [];
+    let published = prefs;
+    const queue = createPreferenceUpdateQueue(
+      prefs,
+      async (next) => {
+        saved.push(next);
+        await new Promise<void>((resolve) => resolvers.push(resolve));
+      },
+      (next) => {
+        published = next;
+      },
+    );
+
+    const first = queue.updatePreferences({ videosPerChannel: 11 });
+    const second = queue.updatePreferences({ theme: "dark" });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(saved).toHaveLength(1);
+
+    resolvers[0]();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(saved).toHaveLength(2);
+    resolvers[1]();
+    expect(await first).toBeNull();
+    expect(await second).toBeNull();
+    expect(published).toEqual({ ...prefs, videosPerChannel: 11, theme: "dark" });
   });
 });

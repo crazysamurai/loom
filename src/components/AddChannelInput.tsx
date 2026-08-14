@@ -38,7 +38,7 @@ export default function AddChannelInput({
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.label, { color: theme.title }]}>Add Channel</Text>
+      <Text style={[styles.label, { color: theme.text }]}>Add Channel</Text>
 
       <TextInput
         placeholder="@ChannelHandle"
@@ -72,9 +72,9 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: 22,
-    fontWeight: "700",
     marginBottom: 12,
+    fontSize: 28,
+    fontWeight: "700"
   },
 
   input: {

@@ -49,7 +49,7 @@ export default function subs() {
       }
     }
     if (channels.length >= preferences.maximumChannels) {
-      setError("Maximum 12 channels allowed");
+      setError(`Maximum ${preferences.maximumChannels} channels allowed`);
       return;
     }
     setError("");
