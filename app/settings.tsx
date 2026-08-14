@@ -3,11 +3,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, Link } from "expo-router";
 import { getNetworkStateAsync } from "expo-network";
 import PageView from "../src/components/PageView";
-import { getDurationOptions } from "../src/settings/preferences";
+import {
+  getDurationOptions,
+  type Preferences,
+} from "../src/settings/preferences";
 import { useSettings, useTheme } from "../src/settings/context";
 import { ytApiStatus } from "../src/services/netStatus";
 
 type Status = "Checking…" | "Available" | "Unavailable";
+type PreferenceField = keyof Preferences;
 const maxDurations = [90, 100, 120, 140, 160, 180];
 
 async function withTimeout<T>(task: Promise<T>, timeout = 10000): Promise<T> {
@@ -22,7 +26,9 @@ async function withTimeout<T>(task: Promise<T>, timeout = 10000): Promise<T> {
 export default function Settings() {
   const theme = useTheme();
   const { preferences, updatePreferences } = useSettings();
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<PreferenceField, string>>>(
+    {},
+  );
   const updateQueue = useRef(Promise.resolve());
   const [deviceStatus, setDeviceStatus] = useState<Status>("Checking…");
   const [youtubeStatus, setYoutubeStatus] = useState<Status>("Checking…");
@@ -56,11 +62,16 @@ export default function Settings() {
     }, [checkStatus]),
   );
 
-  async function update(change: Parameters<typeof updatePreferences>[0]) {
+  async function update(
+    field: PreferenceField,
+    change: Parameters<typeof updatePreferences>[0],
+  ) {
     const operation = updateQueue.current.then(async () => {
-      setError("");
+      setErrors((current) => ({ ...current, [field]: undefined }));
       const nextError = await updatePreferences(change);
-      if (nextError) setError(nextError);
+      if (nextError) {
+        setErrors((current) => ({ ...current, [field]: nextError }));
+      }
     });
     updateQueue.current = operation.then(
       () => undefined,
@@ -79,20 +90,28 @@ export default function Settings() {
               key={value}
               label={value === "light" ? "Light" : "Dark"}
               selected={preferences.theme === value}
-              onPress={() => update({ theme: value })}
+              onPress={() => update("theme", { theme: value })}
               theme={theme}
             />
           ))}
         </View>
+        {errors.theme ? (
+          <Text style={{ color: theme.error }}>{errors.theme}</Text>
+        ) : null}
         <Text style={[styles.section, { color: theme.title }]}>Feed</Text>
         <SettingStepper
           label="Videos per channel"
           value={preferences.videosPerChannel}
           min={5}
           max={15}
-          onChange={(value) => update({ videosPerChannel: value })}
+          onChange={(value) =>
+            update("videosPerChannel", { videosPerChannel: value })
+          }
           theme={theme}
         />
+        {errors.videosPerChannel ? (
+          <Text style={{ color: theme.error }}>{errors.videosPerChannel}</Text>
+        ) : null}
         <Text style={[styles.label, { color: theme.text }]}>
           Default duration
         </Text>
@@ -102,11 +121,16 @@ export default function Settings() {
               key={value}
               label={`${value} min`}
               selected={preferences.defaultDuration === value}
-              onPress={() => update({ defaultDuration: value })}
+              onPress={() =>
+                update("defaultDuration", { defaultDuration: value })
+              }
               theme={theme}
             />
           ))}
         </View>
+        {errors.defaultDuration ? (
+          <Text style={{ color: theme.error }}>{errors.defaultDuration}</Text>
+        ) : null}
         <Text style={[styles.label, { color: theme.text }]}>
           Maximum duration
         </Text>
@@ -116,20 +140,29 @@ export default function Settings() {
               key={value}
               label={`${value} min`}
               selected={preferences.maximumDuration === value}
-              onPress={() => update({ maximumDuration: value })}
+              onPress={() =>
+                update("maximumDuration", { maximumDuration: value })
+              }
               theme={theme}
             />
           ))}
         </View>
+        {errors.maximumDuration ? (
+          <Text style={{ color: theme.error }}>{errors.maximumDuration}</Text>
+        ) : null}
         <SettingStepper
           label="Maximum channels"
           value={preferences.maximumChannels}
           min={1}
           max={15}
-          onChange={(value) => update({ maximumChannels: value })}
+          onChange={(value) =>
+            update("maximumChannels", { maximumChannels: value })
+          }
           theme={theme}
         />
-        {error ? <Text style={{ color: theme.error }}>{error}</Text> : null}
+        {errors.maximumChannels ? (
+          <Text style={{ color: theme.error }}>{errors.maximumChannels}</Text>
+        ) : null}
         <Text style={[styles.section, { color: theme.title }]}>
           Connectivity
         </Text>
