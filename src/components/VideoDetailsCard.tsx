@@ -1,6 +1,5 @@
 import { Image, StyleSheet, Text, View } from "react-native";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 import type { Video } from "../services/ytService";
 import { fetchVideoStats } from "../services/ytService";
 import { useEffect, useState } from "react";
@@ -16,8 +15,7 @@ type Stats = {
 };
 
 export default function VideoDetailsCard({ video }: Props) {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   const [stats, setStats] = useState<Stats | null>(null);
 

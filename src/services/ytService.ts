@@ -47,11 +47,11 @@ export async function fetchChannelByhandle(handle: string) {
   };
 }
 
-export async function fetchUploads(channel: Channel) {
+export async function fetchUploads(channel: Channel, videosPerChannel = 10) {
   const url =
     `https://www.googleapis.com/youtube/v3/playlistItems` +
     `?part=snippet` +
-    `&maxResults=10` +
+    `&maxResults=${videosPerChannel}` +
     `&playlistId=${channel.uploadsPlaylistId}` +
     `&key=${API_KEY}`;
   let response;

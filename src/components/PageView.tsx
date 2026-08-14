@@ -1,10 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 
 export default function PageView({ style, ...props }: any) {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   return <View style={[{ flex: 1, backgroundColor: theme.background }, style]} {...props} />;
 }

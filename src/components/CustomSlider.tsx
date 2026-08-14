@@ -2,8 +2,7 @@ import { Slider } from "react-native-awesome-slider";
 import { useSharedValue } from "react-native-reanimated";
 import { View, Text } from "react-native";
 import { useEffect } from "react";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 
 const MAX_DURATION = 90;
 const DURATION_OPTIONS = [10, 20, 30, 45, 60, MAX_DURATION];
@@ -25,8 +24,7 @@ type Props = {
 
 export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
   //theme
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   const progress = useSharedValue(getClosestDurationIndex(maxDuration));
   const minimumValue = useSharedValue(0);

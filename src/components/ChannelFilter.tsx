@@ -1,7 +1,6 @@
 import { StyleSheet, View, FlatList, Image, Pressable } from "react-native";
 import type { Channel } from "../storage/channels";
-import { Colors } from "../colors";
-import { useColorScheme } from "react-native";
+import { useTheme } from "../settings/context";
 
 type Props = {
   channels: Channel[];
@@ -15,8 +14,7 @@ export default function ChannelFilter({
   setSelectedChannelId,
 }: Props) {
   //theme
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === "dark" ? Colors.dark : Colors.light;
+  const theme = useTheme();
 
   return (
     <View style={{ paddingLeft: 10 }}>
