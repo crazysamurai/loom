@@ -92,10 +92,6 @@ You can run the app on your device using expo go.
 
 For more info on creating and running builds I recommend you refer to [Expo docs](https://docs.expo.dev/)
 
-```bash
-
-```
-
 ---
 
 ## Usage
@@ -162,10 +158,10 @@ Planned features include:
 
 - [x] A dedicated settings page
 - [ ] Export and import user data
-- [ ] Watch history
-- [ ] Advanced filtering options
-- [ ] A fully native video player
-- [ ] A custom notification system
+- [ ] Playlist to Save videos
+- [ ] More filtering options
+- [ ] Transition from YouTube's video player to a dedicated video player
+- [ ] Search
 
 ---
 
