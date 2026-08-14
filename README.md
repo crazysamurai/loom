@@ -88,17 +88,20 @@ Start the development server:
 npx expo start
 ```
 
-Run on Android:
+You can run the app on your device using expo go.
+
+For more info on creating and running builds I recommend you refer to [Expo docs](https://docs.expo.dev/)
 
 ```bash
-npx expo run:android
+
 ```
 
 ---
 
 ## Usage
 
-**Requires Android version 7+**
+**You can download the apk for android build from the [releases](https://github.com/crazysamurai/loom/releases).**
+**The app was tested on devices with android 13 and above+**
 
 ### Add Channels
 
@@ -157,12 +160,12 @@ Please open an issue before making large changes so we can discuss the proposed 
 
 Planned features include:
 
-- A dedicated settings page (in works)
-- Export and import user data
-- Watch history
-- Advanced filtering options
-- A fully native video player
-- A custom notification system
+- [x] A dedicated settings page
+- [ ] Export and import user data
+- [ ] Watch history
+- [ ] Advanced filtering options
+- [ ] A fully native video player
+- [ ] A custom notification system
 
 ---
 
