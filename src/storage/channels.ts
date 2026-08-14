@@ -30,12 +30,17 @@ export async function saveChannels(channels: Channel[]) {
   }
 }
 
-export async function loadChannels() {
+export async function loadChannels(): Promise<Channel[]> {
+  let jsonValue: string | null;
   try {
-    const jsonValue = await AsyncStorage.getItem(KEY);
-    return jsonValue != null ? JSON.parse(jsonValue) : [];
+    jsonValue = await AsyncStorage.getItem(KEY);
   } catch (e) {
-    console.log("Failed to load channels from cache");
-    return [];
+    throw new Error("Failed to load channels from cache");
+  }
+  if (jsonValue == null) return [];
+  try {
+    return JSON.parse(jsonValue) as Channel[];
+  } catch (e) {
+    throw new Error("Failed to load channels from cache");
   }
 }

@@ -24,11 +24,15 @@ export default function subs() {
   //load channels upon app start
   useEffect(() => {
     async function fetchChannels() {
-      const savedChannels = await loadChannels();
-      if (savedChannels.length > 0) {
-        setChannels(savedChannels);
+      try {
+        const savedChannels = await loadChannels();
+        if (savedChannels.length > 0) {
+          setChannels(savedChannels);
+        }
+        setChannelsLoaded(true);
+      } catch (err) {
+        console.log(err);
       }
-      setChannelsLoaded(true);
     }
     fetchChannels();
   }, []);

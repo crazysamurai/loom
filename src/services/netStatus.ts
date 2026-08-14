@@ -5,7 +5,7 @@ export type NetworkStatus = "Checking…" | "Available" | "Unavailable";
 export const DEVICE_NETWORK_GUIDANCE =
   "Check your device’s network settings and try again.";
 export const YOUTUBE_NETWORK_GUIDANCE =
-  "YouTube is unavailable. Please try again later.";
+  "YouTube API is unavailable. Please try again later.";
 
 export type NetworkCheckResult = {
   device: {
