@@ -65,28 +65,39 @@ export function parsePreferences(
     if (!source || typeof source !== "object" || Array.isArray(source)) {
       return { status: "invalid", preferences: fallback };
     }
-    if (
-      source.version !== 1 ||
-      !integerInRange(source.videosPerChannel, 5, 15) ||
-      !MAXIMUM_DURATIONS.includes(source.maximumDuration as number) ||
-      !integerInRange(source.maximumChannels, 1, 15) ||
-      !validTheme(source.theme) ||
-      typeof source.defaultDuration !== "number" ||
-      !getDurationOptions(source.maximumDuration as number).includes(
+    const maximumDuration = MAXIMUM_DURATIONS.includes(
+      source.maximumDuration as number,
+    )
+      ? (source.maximumDuration as number)
+      : fallback.maximumDuration;
+    const defaultDuration =
+      typeof source.defaultDuration === "number" &&
+      getDurationOptions(maximumDuration).includes(source.defaultDuration)
+        ? source.defaultDuration
+        : fallback.defaultDuration;
+    const complete =
+      source.version === 1 &&
+      integerInRange(source.videosPerChannel, 5, 15) &&
+      MAXIMUM_DURATIONS.includes(source.maximumDuration as number) &&
+      integerInRange(source.maximumChannels, 1, 15) &&
+      validTheme(source.theme) &&
+      typeof source.defaultDuration === "number" &&
+      getDurationOptions(source.maximumDuration as number).includes(
         source.defaultDuration,
-      )
-    ) {
-      return { status: "invalid", preferences: fallback };
-    }
+      );
     return {
-      status: "valid",
+      status: complete ? "valid" : "invalid",
       preferences: {
         version: 1,
-        videosPerChannel: source.videosPerChannel as number,
-        defaultDuration: source.defaultDuration as number,
-        maximumDuration: source.maximumDuration as number,
-        maximumChannels: source.maximumChannels as number,
-        theme: source.theme as ThemePreference,
+        videosPerChannel: integerInRange(source.videosPerChannel, 5, 15)
+          ? source.videosPerChannel
+          : fallback.videosPerChannel,
+        defaultDuration,
+        maximumDuration,
+        maximumChannels: integerInRange(source.maximumChannels, 1, 15)
+          ? source.maximumChannels
+          : fallback.maximumChannels,
+        theme: validTheme(source.theme) ? source.theme : fallback.theme,
       },
     };
   } catch {
@@ -173,7 +184,7 @@ export function validatePreferenceChange(
   if (!integerInRange(next.maximumChannels, 1, 15))
     return "Maximum channels must be between 1 and 15.";
   if (next.maximumChannels < channelCount)
-    return `Maximum channels cannot be below your ${channelCount} subscribed channels.`;
+    return `Maximum channels cannot be below your ${channelCount} subscribed channels. Remove channels first.`;
   if (!validTheme(next.theme)) return "Theme must be Light or Dark.";
   return null;
 }

@@ -8,8 +8,13 @@ export default function Index() {
 
   useEffect(() => {
     async function checkChannels() {
-      const channels = await loadChannels();
-      setHasChannels(channels.length > 0);
+      try {
+        const channels = await loadChannels();
+        setHasChannels(channels.length > 0);
+      } catch (err) {
+        console.log(err);
+        setHasChannels(false);
+      }
     }
     checkChannels();
   }, []);

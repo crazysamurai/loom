@@ -2,7 +2,12 @@ import { FlatList, StyleSheet } from "react-native";
 import ChannelCard from "../src/components/ChannelCard";
 import AddChannelInput from "../src/components/AddChannelInput";
 import { useState, useEffect } from "react";
-import { Channel, loadChannels, saveChannels } from "../src/storage/channels";
+import {
+  Channel,
+  loadChannels,
+  saveChannels,
+  validateChannelAddition,
+} from "../src/storage/channels";
 import { fetchChannelByhandle } from "../src/services/ytService";
 import { formatCount } from "../src/utils/formatCount";
 import { useSettings, useTheme } from "../src/settings/context";
@@ -13,14 +18,20 @@ export default function subs() {
   const { preferences } = useSettings();
 
   const [channels, setChannels] = useState<Channel[]>([]);
+  const [channelsLoaded, setChannelsLoaded] = useState(false);
   const [error, setError] = useState("");
 
   //load channels upon app start
   useEffect(() => {
     async function fetchChannels() {
-      const savedChannels = await loadChannels();
-      if (savedChannels.length > 0) {
-        setChannels(savedChannels);
+      try {
+        const savedChannels = await loadChannels();
+        if (savedChannels.length > 0) {
+          setChannels(savedChannels);
+        }
+        setChannelsLoaded(true);
+      } catch (err) {
+        console.log(err);
       }
     }
     fetchChannels();
@@ -28,6 +39,8 @@ export default function subs() {
 
   //save channels to storage everytime it's updated
   useEffect(() => {
+    if (!channelsLoaded) return;
+
     async function updateChannelsCache() {
       try {
         await saveChannels(channels);
@@ -37,7 +50,7 @@ export default function subs() {
       }
     }
     updateChannelsCache();
-  }, [channels]);
+  }, [channels, channelsLoaded]);
 
   async function addChannel(handle: string) {
     if (channels.length > 0) {
@@ -48,8 +61,12 @@ export default function subs() {
         }
       }
     }
-    if (channels.length >= preferences.maximumChannels) {
-      setError(`Maximum ${preferences.maximumChannels} channels allowed`);
+    const limitError = validateChannelAddition(
+      channels.length,
+      preferences.maximumChannels,
+    );
+    if (limitError) {
+      setError(limitError);
       return;
     }
     setError("");

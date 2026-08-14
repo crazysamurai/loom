@@ -5,6 +5,7 @@ import type { Channel } from "../src/storage/channels";
 import { loadChannels } from "../src/storage/channels";
 import { type Video, fetchUploads } from "../src/services/ytService";
 import { loadFeed, saveFeed } from "../src/storage/feed";
+import { refreshFeed } from "../src/feed/refresh";
 import CustomSlider from "../src/components/CustomSlider";
 import ChannelFilter from "../src/components/ChannelFilter";
 import PageView from "../src/components/PageView";
@@ -32,6 +33,12 @@ export default function feed() {
   const [loading, setLoading] = useState(false);
 
   const [maxDuration, setMaxDuration] = useState(preferences.defaultDuration);
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
+
+  useEffect(() => {
+    setMaxDuration((current) => Math.min(current, preferences.maximumDuration));
+  }, [preferences.maximumDuration]);
 
   const [selectedChannelId, setSelectedChannelId] = useState<number | null>(
     null,
@@ -150,25 +157,16 @@ export default function feed() {
     // if (activeChannels.length === 0) return; //removed cause of case where feed won't update when channel list is empty
 
     //fetch new feed from yt if current one is older than 15 min
-    let allVideos: Video[] = [];
     setLoading(true);
     try {
-      for (let channel of activeChannels) {
-        const uploads = await fetchUploads(channel, preferences.videosPerChannel);
-        allVideos = [...allVideos, ...uploads];
-      }
-
-      //filter out shorts
-      allVideos = allVideos.filter((video) => video.durationSeconds > 180);
-
-      //sort the videos by time they were published
-      allVideos.sort(
-        (a, b) =>
-          new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+      const allVideos = await refreshFeed(
+        activeChannels,
+        preferencesRef.current.videosPerChannel,
+        fetchUploads,
+        saveFeed,
       );
       console.log("FRESH FETCH");
       setVideos(allVideos);
-      await saveFeed(allVideos);
     } catch (err) {
       console.log(`Failed to refresh Videos: `, err);
       throw err;

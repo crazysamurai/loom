@@ -1,60 +1,44 @@
 import { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, Link } from "expo-router";
-import { getNetworkStateAsync } from "expo-network";
 import PageView from "../src/components/PageView";
 import {
   getDurationOptions,
   type Preferences,
 } from "../src/settings/preferences";
 import { useSettings, useTheme } from "../src/settings/context";
-import { ytApiStatus } from "../src/services/netStatus";
+import {
+  checkNetworkStatus,
+  type NetworkStatus,
+} from "../src/services/netStatus";
+import { loadChannels } from "../src/storage/channels";
 
-type Status = "Checking…" | "Available" | "Unavailable";
 type PreferenceField = keyof Preferences;
 const maxDurations = [90, 100, 120, 140, 160, 180];
-
-async function withTimeout<T>(task: Promise<T>, timeout = 10000): Promise<T> {
-  return Promise.race([
-    task,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error("timeout")), timeout),
-    ),
-  ]);
-}
 
 export default function Settings() {
   const theme = useTheme();
   const { preferences, updatePreferences } = useSettings();
-  const [errors, setErrors] = useState<Partial<Record<PreferenceField, string>>>(
-    {},
-  );
+  const [errors, setErrors] = useState<
+    Partial<Record<PreferenceField, string>>
+  >({});
   const updateQueue = useRef(Promise.resolve());
-  const [deviceStatus, setDeviceStatus] = useState<Status>("Checking…");
-  const [youtubeStatus, setYoutubeStatus] = useState<Status>("Checking…");
+  const [deviceStatus, setDeviceStatus] = useState<NetworkStatus>("Checking…");
+  const [youtubeStatus, setYoutubeStatus] =
+    useState<NetworkStatus>("Checking…");
+  const [guidance, setGuidance] = useState<string>();
+  const checkId = useRef(0);
 
   const checkStatus = useCallback(async () => {
+    const currentCheck = ++checkId.current;
     setDeviceStatus("Checking…");
     setYoutubeStatus("Checking…");
-    let online = false;
-    try {
-      online =
-        (await withTimeout(getNetworkStateAsync())).isInternetReachable ===
-        true;
-    } catch {
-      online = false;
-    }
-    setDeviceStatus(online ? "Available" : "Unavailable");
-    if (!online) {
-      setYoutubeStatus("Unavailable");
-      return;
-    }
-    try {
-      const available = await withTimeout(ytApiStatus());
-      setYoutubeStatus(available ? "Available" : "Unavailable");
-    } catch {
-      setYoutubeStatus("Unavailable");
-    }
+    setGuidance(undefined);
+    const result = await checkNetworkStatus();
+    if (currentCheck !== checkId.current) return;
+    setDeviceStatus(result.device.status);
+    setYoutubeStatus(result.youtube.status);
+    setGuidance(result.device.guidance ?? result.youtube.guidance);
   }, []);
   useFocusEffect(
     useCallback(() => {
@@ -68,7 +52,20 @@ export default function Settings() {
   ) {
     const operation = updateQueue.current.then(async () => {
       setErrors((current) => ({ ...current, [field]: undefined }));
-      const nextError = await updatePreferences(change);
+      let channelCount: number | undefined;
+      if (field === "maximumChannels") {
+        try {
+          channelCount = (await loadChannels()).length;
+        } catch (err) {
+          setErrors((current) => ({
+            ...current,
+            maximumChannels:
+              "Could not load your subscribed channels. Please try again.",
+          }));
+          return;
+        }
+      }
+      const nextError = await updatePreferences(change, channelCount);
       if (nextError) {
         setErrors((current) => ({ ...current, [field]: nextError }));
       }
@@ -99,19 +96,6 @@ export default function Settings() {
           <Text style={{ color: theme.error }}>{errors.theme}</Text>
         ) : null}
         <Text style={[styles.section, { color: theme.title }]}>Feed</Text>
-        <SettingStepper
-          label="Videos per channel"
-          value={preferences.videosPerChannel}
-          min={5}
-          max={15}
-          onChange={(value) =>
-            update("videosPerChannel", { videosPerChannel: value })
-          }
-          theme={theme}
-        />
-        {errors.videosPerChannel ? (
-          <Text style={{ color: theme.error }}>{errors.videosPerChannel}</Text>
-        ) : null}
         <Text style={[styles.label, { color: theme.text }]}>
           Default duration
         </Text>
@@ -150,6 +134,7 @@ export default function Settings() {
         {errors.maximumDuration ? (
           <Text style={{ color: theme.error }}>{errors.maximumDuration}</Text>
         ) : null}
+        <Text style={[styles.section, { color: theme.title }]}>Channels</Text>
         <SettingStepper
           label="Maximum channels"
           value={preferences.maximumChannels}
@@ -163,17 +148,45 @@ export default function Settings() {
         {errors.maximumChannels ? (
           <Text style={{ color: theme.error }}>{errors.maximumChannels}</Text>
         ) : null}
+        <SettingStepper
+          label="Videos per channel"
+          value={preferences.videosPerChannel}
+          min={5}
+          max={15}
+          onChange={(value) =>
+            update("videosPerChannel", { videosPerChannel: value })
+          }
+          theme={theme}
+        />
+        {errors.videosPerChannel ? (
+          <Text style={{ color: theme.error }}>{errors.videosPerChannel}</Text>
+        ) : null}
+
         <Text style={[styles.section, { color: theme.title }]}>
           Connectivity
         </Text>
-        <Text style={{ color: theme.text }}>Device: {deviceStatus}</Text>
-        <Text style={{ color: theme.text }}>YouTube: {youtubeStatus}</Text>
-        <Pressable onPress={checkStatus}>
-          <Text style={[styles.link, { color: theme.title }]}>Check again</Text>
-        </Pressable>
+        <View style={styles.statusRow}>
+          <View>
+            <Text style={{ color: theme.text }}>Device: {deviceStatus}</Text>
+            <Text style={{ color: theme.text }}>
+              YouTube v3 API: {youtubeStatus}
+            </Text>
+            {guidance ? (
+              <Text style={{ color: theme.accent }}>{guidance}</Text>
+            ) : null}
+          </View>
+          <Choice
+            label="Check again"
+            selected={false}
+            onPress={checkStatus}
+            theme={theme}
+          />
+        </View>
         <Link href="/about" asChild>
           <Pressable>
-            <Text style={[styles.link, { color: theme.title }]}>About</Text>
+            <Text style={[styles.link, { color: theme.title }]}>
+              About Loom
+            </Text>
           </Pressable>
         </Link>
       </ScrollView>
@@ -250,6 +263,11 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   choice: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
   stepper: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  statusRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",

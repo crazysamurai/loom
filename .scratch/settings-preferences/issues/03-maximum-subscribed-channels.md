@@ -4,11 +4,11 @@
 
 **Blocked by:** 01 — Settings foundation, hydration, and explicit theme
 
-**Status:** ready-for-agent
+**Status:** complete
 
-- [ ] Maximum channels accepts integers from 1 through 15 and uses 12 by default.
-- [ ] Adding a subscribed channel is rejected when the configured maximum has been reached.
-- [ ] Reducing the maximum below the current subscribed-channel count is rejected with inline guidance to remove channels first.
-- [ ] Reducing the maximum to exactly the current subscribed-channel count is accepted.
-- [ ] Changing the maximum never removes existing subscribed channels.
-- [ ] Focused Vitest coverage verifies boundaries, persistence, and cross-setting channel-count validation.
+- [x] Maximum channels accepts integers from 1 through 15 and uses 12 by default.
+- [x] Adding a subscribed channel is rejected when the configured maximum has been reached.
+- [x] Reducing the maximum below the current subscribed-channel count is rejected with inline guidance to remove channels first.
+- [x] Reducing the maximum to exactly the current subscribed-channel count is accepted.
+- [x] Changing the maximum never removes existing subscribed channels.
+- [x] Focused Vitest coverage verifies boundaries, persistence, and cross-setting channel-count validation.
