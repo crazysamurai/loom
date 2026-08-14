@@ -1,19 +1,19 @@
 import { Slider } from "react-native-awesome-slider";
 import { useSharedValue } from "react-native-reanimated";
 import { View, Text } from "react-native";
-import { useEffect } from "react";
-import { useTheme } from "../settings/context";
+import { useEffect, useMemo } from "react";
+import { getDurationOptions } from "../settings/preferences";
+import { useSettings, useTheme } from "../settings/context";
 
-const MAX_DURATION = 90;
-const DURATION_OPTIONS = [10, 20, 30, 45, 60, MAX_DURATION];
-const SLIDER_COLOR = "#FAFAFA";
 const SLIDER_HEIGHT = 6;
 const MARK_SIZE = 12;
 
-function getClosestDurationIndex(duration: number) {
-  return DURATION_OPTIONS.reduce((closestIndex, option, index) => {
-    const closestOption = DURATION_OPTIONS[closestIndex];
-    return Math.abs(option - duration) < Math.abs(closestOption - duration) ? index : closestIndex;
+function getClosestDurationIndex(duration: number, durationOptions: number[]) {
+  return durationOptions.reduce((closestIndex, option, index) => {
+    const closestOption = durationOptions[closestIndex];
+    return Math.abs(option - duration) < Math.abs(closestOption - duration)
+      ? index
+      : closestIndex;
   }, 0);
 }
 
@@ -23,17 +23,24 @@ type Props = {
 };
 
 export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
-  //theme
   const theme = useTheme();
+  const { preferences } = useSettings();
+  const durationOptions = useMemo(
+    () => getDurationOptions(preferences.maximumDuration),
+    [preferences.maximumDuration],
+  );
 
-  const progress = useSharedValue(getClosestDurationIndex(maxDuration));
+  const progress = useSharedValue(
+    getClosestDurationIndex(maxDuration, durationOptions),
+  );
   const minimumValue = useSharedValue(0);
-  const maximumValue = useSharedValue(DURATION_OPTIONS.length - 1);
-  const steps = DURATION_OPTIONS.length - 1;
+  const maximumValue = useSharedValue(durationOptions.length - 1);
+  const steps = durationOptions.length - 1;
 
   useEffect(() => {
-    progress.value = getClosestDurationIndex(maxDuration);
-  }, [maxDuration, progress]);
+    maximumValue.value = durationOptions.length - 1;
+    progress.value = getClosestDurationIndex(maxDuration, durationOptions);
+  }, [durationOptions, maxDuration, maximumValue, progress]);
 
   return (
     <View
@@ -78,14 +85,21 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
         renderBubble={() => null}
         onSlidingComplete={(value) => {
           const durationIndex = Math.round(value);
-          const duration = DURATION_OPTIONS[durationIndex] ?? MAX_DURATION;
+          const duration =
+            durationOptions[durationIndex] ?? preferences.maximumDuration;
 
           setMaxDuration(duration);
         }}
       />
 
-      <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
-        {DURATION_OPTIONS.map((duration) => (
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginBottom: 20,
+        }}
+      >
+        {durationOptions.map((duration) => (
           <Text key={duration} style={{ color: theme.textMuted, fontSize: 14 }}>
             {duration}
           </Text>

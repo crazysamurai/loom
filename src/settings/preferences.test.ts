@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createPreferenceUpdateQueue, DEFAULT_PREFERENCES, getDurationOptions, loadPreferences, parsePreferences, savePreferences, validatePreferenceChange, type Preferences } from "./preferences";
+import {
+  createPreferenceUpdateQueue,
+  DEFAULT_PREFERENCES,
+  getDurationOptions,
+  loadPreferences,
+  parsePreferences,
+  savePreferences,
+  validatePreferenceChange,
+  type Preferences,
+} from "./preferences";
 
 const storage = (value: string | null) => ({
   value,
@@ -34,6 +43,20 @@ describe("preferences", () => {
     expect(await loadPreferences(fake)).toEqual(saved);
     expect(fake.setItemCalls).toBe(0);
   });
+  it("persists and restores changed feed preferences", async () => {
+    const fake = storage(null);
+    const changed = {
+      ...prefs,
+      videosPerChannel: 15,
+      defaultDuration: 120,
+      maximumDuration: 120,
+    };
+
+    await savePreferences(fake, changed);
+
+    expect(await loadPreferences(fake)).toEqual(changed);
+    expect(fake.setItemCalls).toBe(1);
+  });
   it.each([
     ["malformed JSON", "{"],
     ["invalid JSON shape", JSON.stringify([prefs])],
@@ -50,6 +73,48 @@ describe("preferences", () => {
     expect(fake.value).toBe(JSON.stringify({ ...DEFAULT_PREFERENCES, theme: "dark" }));
   });
   it("builds duration options with the configured maximum", () => expect(getDurationOptions(120)).toEqual([10, 20, 30, 45, 60, 120]));
+  it.each([5, 10, 15])(
+    "accepts videos per channel within its range: %i",
+    (videosPerChannel) => {
+      expect(validatePreferenceChange(prefs, { videosPerChannel })).toBeNull();
+    },
+  );
+  it.each([4, 5.5, 16])(
+    "rejects videos per channel outside its integer range: %i",
+    (videosPerChannel) => {
+      expect(validatePreferenceChange(prefs, { videosPerChannel })).toContain(
+        "Videos per channel",
+      );
+    },
+  );
+  it.each([90, 100, 120, 140, 160, 180])(
+    "accepts configured maximum duration: %i",
+    (maximumDuration) => {
+      expect(validatePreferenceChange(prefs, { maximumDuration })).toBeNull();
+    },
+  );
+  it.each([89, 110, 200])(
+    "rejects an unsupported maximum duration: %i",
+    (maximumDuration) => {
+      expect(validatePreferenceChange(prefs, { maximumDuration })).toContain(
+        "Maximum duration",
+      );
+    },
+  );
+  it.each([10, 20, 30, 45, 60, 120])(
+    "accepts a fixed or configured default duration: %i",
+    (defaultDuration) => {
+      expect(
+        validatePreferenceChange(
+          { ...prefs, maximumDuration: 120 },
+          { defaultDuration },
+        ),
+      ).toBeNull();
+    },
+  );
+  it("rejects a default duration outside the configured options", () => {
+    expect(validatePreferenceChange(prefs, { defaultDuration: 70 })).toContain("default");
+  });
   it("validates cross-setting constraints", () => {
     expect(validatePreferenceChange(prefs, { maximumDuration: 90, defaultDuration: 120 })).toContain("default");
     expect(validatePreferenceChange(prefs, { maximumChannels: 2 }, 3)).toContain("channels");
