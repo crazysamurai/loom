@@ -1,9 +1,10 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
-import * as SplashScreen from "expo-splash-screen";
 import { loadChannels } from "../src/storage/channels";
+import { useBoot } from "../src/boot/BootSplash";
 
 export default function Index() {
+  const { finishBoot } = useBoot();
   const [hasChannels, setHasChannels] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -21,9 +22,9 @@ export default function Index() {
 
   useEffect(() => {
     if (hasChannels !== null) {
-      setTimeout(() => SplashScreen.hideAsync(), 300);
+      finishBoot();
     }
-  }, [hasChannels]);
+  }, [hasChannels, finishBoot]);
 
   if (hasChannels === null) return null;
 

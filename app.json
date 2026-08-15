@@ -11,7 +11,10 @@
     "splash": {
       "image": "./assets/loom-splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FCF9EA"
+      "backgroundColor": "#FFFDF6",
+      "dark": {
+        "backgroundColor": "#000000"
+      }
     },
     "ios": {
       "supportsTablet": true

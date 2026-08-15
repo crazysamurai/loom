@@ -22,7 +22,12 @@ function ThumbnailCard({ video }: Props) {
         })
       }
     >
-      <View style={[{ backgroundColor: theme.surface, borderColor: theme.border }, styles.card]}>
+      <View
+        style={[
+          { backgroundColor: theme.surface, borderColor: theme.border },
+          styles.card,
+        ]}
+      >
         <View style={styles.thumbnail}>
           <Image
             source={{
@@ -41,7 +46,10 @@ function ThumbnailCard({ video }: Props) {
           ></Image>
 
           <View style={[styles.metadata]}>
-            <Text style={[styles.profileName, { color: theme.text }]} numberOfLines={2}>
+            <Text
+              style={[styles.profileName, { color: theme.text }]}
+              numberOfLines={2}
+            >
               {video.title}
             </Text>
             <Text style={[styles.profileText, { color: theme.textMuted }]}>

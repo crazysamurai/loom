@@ -5,6 +5,7 @@ import { fetchVideoStats } from "../services/ytService";
 import { useEffect, useState } from "react";
 import { formatCount } from "../utils/formatCount";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import Share from "./Share";
 
 type Props = { video: Video };
 type Stats = {
@@ -32,7 +33,12 @@ export default function VideoDetailsCard({ video }: Props) {
   const views = stats?.viewCount ? formatCount(stats.viewCount) : "--";
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.tabBar }]}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface, borderColor: theme.tabBar },
+      ]}
+    >
       <Image
         source={{
           uri: video.avatar,
@@ -41,32 +47,49 @@ export default function VideoDetailsCard({ video }: Props) {
       />
 
       <View style={styles.metadata}>
-        <Text style={[styles.profileName, { color: theme.text }]} numberOfLines={2}>
+        <Text
+          style={[styles.profileName, { color: theme.text }]}
+          numberOfLines={2}
+        >
           {video.title}
         </Text>
 
         <View style={styles.stats}>
           <View style={styles.statItem}>
-            <MaterialIcons name="access-time-filled" size={18} color={theme.tint} />
-            <Text style={[styles.statText, { color: theme.textMuted }]} numberOfLines={1}>
+            <MaterialIcons
+              name="access-time-filled"
+              size={18}
+              color={theme.tint}
+            />
+            <Text
+              style={[styles.statText, { color: theme.textMuted }]}
+              numberOfLines={1}
+            >
               {video.publishedAtFormatted}
             </Text>
           </View>
 
           <View style={styles.statItem}>
             <MaterialIcons name="thumb-up" size={18} color={theme.tint} />
-            <Text style={[styles.statText, { color: theme.textMuted }]} numberOfLines={1}>
+            <Text
+              style={[styles.statText, { color: theme.textMuted }]}
+              numberOfLines={1}
+            >
               {likes}
             </Text>
           </View>
 
           <View style={styles.statItem}>
             <MaterialIcons name="visibility" size={18} color={theme.tint} />
-            <Text style={[styles.statText, { color: theme.textMuted }]} numberOfLines={1}>
+            <Text
+              style={[styles.statText, { color: theme.textMuted }]}
+              numberOfLines={1}
+            >
               {views}
             </Text>
           </View>
         </View>
+        <Share video={video} />
       </View>
     </View>
   );

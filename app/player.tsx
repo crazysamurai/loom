@@ -85,13 +85,13 @@ export default function Player() {
       <YoutubePlayer
         key={playerKey}
         height={270}
-        play={false}
+        play={true}
         videoId={parsedVideo.id}
-        forceAndroidAutoplay={false}
-        initialPlayerParams={{
-          autoplay: false,
-          controls: true,
-        }}
+        forceAndroidAutoplay={true}
+        // initialPlayerParams={{
+        //   autoplay: true,
+        //   controls: true,
+        // }}
         onFullScreenChange={async (isFullscreen: boolean) => {
           try {
             if (isFullscreen) {

@@ -9,6 +9,7 @@ const palette = {
   blush: "#FFBDBD",
   black: "#000000",
   white: "#FFFFFF",
+  purple: "#9B8EC7",
 };
 
 export const Colors = {
@@ -22,7 +23,7 @@ export const Colors = {
     textMuted: "#66716F",
     border: "transparent",
     tint: palette.coral,
-    accent: palette.blush,
+    accent: palette.mint,
     tabIconDefault: "#7B8583",
     tabIconSelected: palette.black,
     inputBackground: palette.lightCream,
@@ -33,6 +34,7 @@ export const Colors = {
     skeletonThumbnail: palette.green,
     skeletonAvatar: palette.green,
     skeletonLine: palette.green,
+    share: palette.purple,
   },
   dark: {
     background: palette.black,
@@ -44,7 +46,7 @@ export const Colors = {
     textMuted: "#B8C7C5",
     border: "transparent",
     tint: palette.coral,
-    accent: palette.blush,
+    accent: palette.mint,
     tabIconDefault: "#939869",
     tabIconSelected: "#F5FEAF",
     inputBackground: "#181818",
@@ -55,6 +57,7 @@ export const Colors = {
     skeletonThumbnail: "#383A28",
     skeletonAvatar: "#383A28",
     skeletonLine: "#383A28",
+    share: palette.purple,
   },
 };
 

@@ -1,0 +1,172 @@
+/* Loom lesson stylesheet — shared by every lesson and reference doc.
+   Tufte-ish: serif body, generous measure, quiet color, prints cleanly. */
+
+:root {
+  --ink: #1a1a1a;
+  --muted: #6b6b6b;
+  --rule: #ddd;
+  --accent: #9b1c31;
+  --accent-soft: #f7e9ec;
+  --surface: #ffffff;
+  --code-bg: #f4f4f2;
+  --measure: 42rem;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 17px; }
+
+body {
+  margin: 0;
+  padding: 2.5rem 1.5rem 5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+main { width: 100%; max-width: var(--measure); }
+
+p { margin: 0 0 1.1rem; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.35rem;
+  margin: 2.4rem 0 0.75rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin: 1.6rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.serif { font-family: Georgia, "Times New Roman", serif; }
+
+.kicker {
+  font-family: "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.75rem;
+}
+
+blockquote {
+  margin: 1.4rem 0;
+  padding: 0.1rem 1.2rem;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+code, pre, kbd, .mono {
+  font-family: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+code { background: var(--code-bg); padding: 0.12em 0.35em; border-radius: 3px; }
+
+pre {
+  background: var(--code-bg);
+  padding: 1rem 1.2rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  line-height: 1.5;
+  font-size: 0.8rem;
+  margin: 0 0 1.2rem;
+}
+
+pre code { background: none; padding: 0; }
+
+ul, ol { padding-left: 1.4rem; margin: 0 0 1.1rem; }
+li { margin-bottom: 0.35rem; }
+
+figure { margin: 1.6rem 0; }
+figure img { width: 100%; border-radius: 6px; }
+figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.marginnote { font-size: 0.82rem; color: var(--muted); }
+
+.callout {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 0.9rem 1.1rem;
+  border-radius: 0 6px 6px 0;
+  margin: 1.4rem 0;
+}
+.callout p:last-child { margin-bottom: 0; }
+
+/* Quiz */
+.quiz { margin: 1.8rem 0; }
+.quiz h3 { margin-bottom: 0.75rem; }
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.5rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct {
+  background: #e8f4e8;
+  border-color: #3a7d3a;
+}
+.quiz-option.wrong {
+  background: #fbeaea;
+  border-color: #a43b3b;
+}
+.quiz-feedback { font-size: 0.88rem; margin-top: 0.5rem; min-height: 1.4em; }
+.quiz-feedback.ok { color: #3a7d3a; }
+.quiz-feedback.bad { color: #a43b3b; }
+
+/* Lesson chrome */
+.lesson-nav {
+  font-family: "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 2.5rem;
+}
+.lesson-nav a { color: var(--muted); }
+
+footer {
+  margin-top: 3.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Print */
+@media print {
+  body { padding: 1.5rem; }
+  .quiz-option { border: 1px solid #999; }
+  a { color: inherit; text-decoration: underline; }
+}

@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -6,6 +7,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as SplashScreen from "expo-splash-screen";
 import { BlurView } from "expo-blur";
 import { SettingsProvider, useSettings, useTheme } from "../src/settings/context";
+import { BootProvider } from "../src/boot/BootSplash";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,12 +17,22 @@ SplashScreen.setOptions({
 });
 
 export default function TabLayout() {
-  return <SettingsProvider><TabNavigator /></SettingsProvider>;
+  return (
+    <SettingsProvider>
+      <BootProvider>
+        <TabNavigator />
+      </BootProvider>
+    </SettingsProvider>
+  );
 }
 
 function TabNavigator() {
   const { preferences } = useSettings();
   const theme = useTheme();
+
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
 
   return (
     <GestureHandlerRootView

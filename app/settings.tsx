@@ -80,6 +80,8 @@ export default function Settings() {
     <PageView>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
+
+        {/* Appearance section */}
         <Text style={[styles.section, { color: theme.title }]}>Appearance</Text>
         <View style={styles.row}>
           {(["light", "dark"] as const).map((value) => (
@@ -95,6 +97,8 @@ export default function Settings() {
         {errors.theme ? (
           <Text style={{ color: theme.error }}>{errors.theme}</Text>
         ) : null}
+
+        {/* Feed section */}
         <Text style={[styles.section, { color: theme.title }]}>Feed</Text>
         <Text style={[styles.label, { color: theme.text }]}>
           Default duration
@@ -134,6 +138,8 @@ export default function Settings() {
         {errors.maximumDuration ? (
           <Text style={{ color: theme.error }}>{errors.maximumDuration}</Text>
         ) : null}
+
+        {/* Channels section */}
         <Text style={[styles.section, { color: theme.title }]}>Channels</Text>
         <SettingStepper
           label="Maximum channels"
@@ -162,6 +168,7 @@ export default function Settings() {
           <Text style={{ color: theme.error }}>{errors.videosPerChannel}</Text>
         ) : null}
 
+        {/* Connectivity section */}
         <Text style={[styles.section, { color: theme.title }]}>
           Connectivity
         </Text>
@@ -182,6 +189,8 @@ export default function Settings() {
             theme={theme}
           />
         </View>
+
+        {/* Links */}
         <Link href="/about" asChild>
           <Pressable>
             <Text style={[styles.link, { color: theme.title }]}>
