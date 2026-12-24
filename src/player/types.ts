@@ -3,6 +3,12 @@ export type ByteRange = {
   end: number;
 };
 
+export type AudioTrack = {
+  id: string;
+  displayName: string;
+  isDefault: boolean;
+};
+
 export type MediaFormat = {
   itag: number;
   mimeType: string;
@@ -13,6 +19,13 @@ export type MediaFormat = {
   url?: string;
   width?: number;
   height?: number;
+  audioTrack?: AudioTrack;
+  language?: string;
+  isOriginal?: boolean;
+  isDubbed?: boolean;
+  isAutoDubbed?: boolean;
+  isDescriptive?: boolean;
+  isSecondary?: boolean;
 };
 
 export type ExtractedMedia = {
@@ -33,5 +46,4 @@ export type QualityOption = {
 export type FormatSelection = {
   qualities: QualityOption[];
   audio: MediaFormat;
-  audios: MediaFormat[];
 };

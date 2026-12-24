@@ -40,7 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
-/.spike-dash-fixture/
 
 #AI
 CLAUDE.md

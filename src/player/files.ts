@@ -6,7 +6,7 @@ export function writeManifestFile(xml: string, videoId: string) {
   const safeVideoId = videoId.replace(/[^a-zA-Z0-9_-]/g, "");
   const file = new File(
     Paths.cache,
-    `loom-spike-${safeVideoId}-${Date.now()}-${sequence++}.mpd`,
+    `loom-player-${safeVideoId}-${Date.now()}-${sequence++}.mpd`,
   );
   file.create({ overwrite: true });
   file.write(xml);

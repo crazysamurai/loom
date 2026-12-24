@@ -17,9 +17,6 @@ export const Colors = {
     trackMax: "#C4D1D2",
     trackMin: "#08777D",
     title: "#08777D",
-    skeletonThumbnail: "#D5E0E1",
-    skeletonAvatar: "#D5E0E1",
-    skeletonLine: "#D5E0E1",
     share: "#08777D",
   },
   dark: {
@@ -40,9 +37,6 @@ export const Colors = {
     trackMax: "#344447",
     trackMin: "#62D5DE",
     title: "#62D5DE",
-    skeletonThumbnail: "#182326",
-    skeletonAvatar: "#182326",
-    skeletonLine: "#182326",
     share: "#62D5DE",
   },
 };

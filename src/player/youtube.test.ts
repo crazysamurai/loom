@@ -8,7 +8,7 @@ vi.mock("youtubei.js/react-native", () => ({
 
 import { extractStreams } from "./youtube";
 
-describe("spike stream resolution", () => {
+describe("player stream resolution", () => {
   it("resolves URLs from the same response that supplied the byte ranges", async () => {
     const video = {
       itag: 137,
@@ -32,6 +32,14 @@ describe("spike stream resolution", () => {
       has_video: false,
       has_audio: true,
       has_text: false,
+      language: "en",
+      is_original: true,
+      is_dubbed: false,
+      audio_track: {
+        id: "en",
+        display_name: "English",
+        audio_is_default: false,
+      },
       decipher: vi.fn().mockResolvedValue("https://stream.example/original-audio"),
     };
     const player = {};
@@ -52,6 +60,12 @@ describe("spike stream resolution", () => {
     expect(await streams.resolveUrl(streams.media.audioFormats[0]!)).toBe(
       "https://stream.example/original-audio",
     );
+    expect(streams.media.audioFormats[0]).toMatchObject({
+      language: "en",
+      isOriginal: true,
+      isDubbed: false,
+      audioTrack: { id: "en", displayName: "English", isDefault: false },
+    });
     expect(video.decipher).toHaveBeenCalledWith(player);
     expect(audio.decipher).toHaveBeenCalledWith(player);
     expect(getBasicInfo).toHaveBeenCalledTimes(1);

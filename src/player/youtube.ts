@@ -18,6 +18,17 @@ type RawFormat = {
   has_video: boolean;
   has_audio: boolean;
   has_text: boolean;
+  language?: string | null;
+  is_original?: boolean;
+  is_dubbed?: boolean;
+  is_auto_dubbed?: boolean;
+  is_descriptive?: boolean;
+  is_secondary?: boolean;
+  audio_track?: {
+    id?: string;
+    display_name?: string;
+    audio_is_default?: boolean;
+  };
   decipher(player: Innertube["session"]["player"]): Promise<string>;
 };
 
@@ -53,6 +64,19 @@ const toFormat = (raw: RawFormat): MediaFormat | null => {
     initRange: raw.init_range,
     indexRange: raw.index_range,
     url: raw.url || undefined,
+    language: raw.language ?? undefined,
+    isOriginal: raw.is_original,
+    isDubbed: raw.is_dubbed,
+    isAutoDubbed: raw.is_auto_dubbed,
+    isDescriptive: raw.is_descriptive,
+    isSecondary: raw.is_secondary,
+    audioTrack: raw.audio_track
+      ? {
+          id: raw.audio_track.id ?? "",
+          displayName: raw.audio_track.display_name ?? "",
+          isDefault: Boolean(raw.audio_track.audio_is_default),
+        }
+      : undefined,
   };
 };
 
@@ -85,19 +109,6 @@ const extractMedia = (rawFormats: RawFormat[]) => {
 const failureMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-const describeStreamUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return {
-      host: url.host,
-      path: url.pathname,
-      queryKeys: [...url.searchParams.keys()].sort(),
-    };
-  } catch {
-    return { host: "unparseable", path: "", queryKeys: [] };
-  }
-};
-
 export async function extractStreams(videoId: string): Promise<ExtractedStreams> {
   const failures: string[] = [];
 
@@ -115,7 +126,7 @@ export async function extractStreams(videoId: string): Promise<ExtractedStreams>
         );
       }
       if (info.basic_info.is_live) {
-        throw new Error("live streams are not supported by this spike");
+        throw new Error("live streams are not supported");
       }
 
       const { media, sources } = extractMedia(info.streaming_data?.adaptive_formats ?? []);
@@ -134,13 +145,6 @@ export async function extractStreams(videoId: string): Promise<ExtractedStreams>
         if (!url) {
           throw new Error(`No stream URL returned for format ${format.itag}.`);
         }
-        console.info("[spike] stream URL resolved", {
-          client,
-          itag: format.itag,
-          mimeType: format.mimeType,
-          codecs: format.codecs,
-          ...describeStreamUrl(url),
-        });
         urls.set(format, url);
         return url;
       };

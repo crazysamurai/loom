@@ -6,6 +6,7 @@ export type Preferences = {
   maximumDuration: number;
   maximumChannels: number;
   theme: ThemePreference;
+  dataSaver: boolean;
 };
 export type PreferenceStorage = {
   getItem(key: string): Promise<string | null>;
@@ -23,6 +24,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   maximumDuration: 90,
   maximumChannels: 12,
   theme: "light",
+  dataSaver: false,
 };
 const MAXIMUM_DURATIONS = [90, 100, 120, 140, 160, 180];
 const BASE_DURATIONS = [10, 20, 30, 45, 60];
@@ -81,6 +83,7 @@ export function parsePreferences(
       MAXIMUM_DURATIONS.includes(source.maximumDuration as number) &&
       integerInRange(source.maximumChannels, 1, 15) &&
       validTheme(source.theme) &&
+      typeof source.dataSaver === "boolean" &&
       typeof source.defaultDuration === "number" &&
       getDurationOptions(source.maximumDuration as number).includes(
         source.defaultDuration,
@@ -98,6 +101,10 @@ export function parsePreferences(
           ? source.maximumChannels
           : fallback.maximumChannels,
         theme: validTheme(source.theme) ? source.theme : fallback.theme,
+        dataSaver:
+          typeof source.dataSaver === "boolean"
+            ? source.dataSaver
+            : fallback.dataSaver,
       },
     };
   } catch {
@@ -186,6 +193,8 @@ export function validatePreferenceChange(
   if (next.maximumChannels < channelCount)
     return `Maximum channels cannot be below your ${channelCount} subscribed channels. Remove channels first.`;
   if (!validTheme(next.theme)) return "Theme must be Light or Dark.";
+  if (typeof next.dataSaver !== "boolean")
+    return "Data saver must be On or Off.";
   return null;
 }
 export function themeFromSystem(

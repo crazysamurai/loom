@@ -7,9 +7,10 @@ import { interfaceText, monoFont } from "../typography";
 
 type Props = {
   video: Video;
+  flush?: boolean;
 };
 
-function ThumbnailCard({ video }: Props) {
+function ThumbnailCard({ video, flush = false }: Props) {
   const theme = useTheme();
 
   return (
@@ -28,6 +29,7 @@ function ThumbnailCard({ video }: Props) {
         style={[
           { backgroundColor: theme.surface, borderColor: theme.border },
           styles.card,
+          flush && styles.flush,
         ]}
       >
         <View style={styles.thumbnail}>
@@ -76,6 +78,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginVertical: 10,
     overflow: "hidden",
+  },
+  flush: {
+    marginHorizontal: 0,
+    marginVertical: 0,
   },
   thumbnail: {
     width: "100%",

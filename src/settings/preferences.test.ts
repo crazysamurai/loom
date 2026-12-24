@@ -65,6 +65,25 @@ describe("preferences", () => {
 
     expect(await loadPreferences(fake)).toEqual(changed);
   });
+  it("persists data saver across restarts", async () => {
+    const fake = storage(null);
+    const changed = { ...prefs, dataSaver: true };
+
+    await savePreferences(fake, changed);
+
+    expect(await loadPreferences(fake)).toEqual(changed);
+  });
+  it("repairs saved preferences that predate data saver without losing other values", async () => {
+    const legacy = { ...prefs } as Record<string, unknown>;
+    delete legacy.dataSaver;
+    const fake = storage(JSON.stringify({ ...legacy, videosPerChannel: 15 }));
+
+    expect(await loadPreferences(fake)).toEqual({
+      ...prefs,
+      videosPerChannel: 15,
+    });
+    expect(fake.setItemCalls).toBe(1);
+  });
   it.each([
     ["malformed JSON", "{"],
     ["invalid JSON shape", JSON.stringify([prefs])],
@@ -160,6 +179,12 @@ describe("preferences", () => {
     expect(validatePreferenceChange(prefs, { maximumChannels: 2 }, 3)).toMatch(/channels.*remove/i);
     expect(validatePreferenceChange(prefs, { maximumChannels: 3 }, 3)).toBeNull();
     expect(validatePreferenceChange(prefs, { theme: "dark" })).toBeNull();
+    expect(validatePreferenceChange(prefs, { dataSaver: true })).toBeNull();
+    expect(
+      validatePreferenceChange(prefs, {
+        dataSaver: "yes" as unknown as boolean,
+      }),
+    ).toContain("Data saver");
   });
   it("retains concurrent preference changes in the update queue", async () => {
     const resolvers: Array<() => void> = [];

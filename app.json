@@ -40,8 +40,7 @@
           "supportsPictureInPicture": true,
           "supportsBackgroundPlayback": true
         }
-      ],
-      "./plugins/withExpoVideoRequestLogging"
+      ]
     ],
     "extra": {
       "router": {},

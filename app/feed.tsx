@@ -1,29 +1,21 @@
-import { FlatList, StyleSheet, View } from "react-native";
-import ThumbnailCard from "../src/components/ThumbnailCard";
+import { FlatList } from "react-native";
+import ChannelFeedSection from "../src/components/ChannelFeedSection";
+import { groupFeedByChannel, type ChannelFeed } from "../src/feed/group";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import type { Channel } from "../src/storage/channels";
 import { loadChannels } from "../src/storage/channels";
 import { type Video, fetchUploads } from "../src/services/ytService";
 import { loadFeed, saveFeed } from "../src/storage/feed";
 import { refreshFeed } from "../src/feed/refresh";
-import CustomSlider from "../src/components/CustomSlider";
-import ChannelFilter from "../src/components/ChannelFilter";
+import FeedFilters from "../src/components/FeedFilters";
 import PageView from "../src/components/PageView";
-import { useSettings, useTheme } from "../src/settings/context";
-import ThumbnailCardSkeleton from "../src/components/ThumbnailCardSkeleton";
-import FilterCardSkeleton from "../src/components/FilterCardSkeleton";
-import { useWindowDimensions } from "react-native";
+import { useSettings } from "../src/settings/context";
+import LoadingSpinner from "../src/components/LoadingSpinner";
 import { useFocusEffect } from "expo-router";
 import { useNetworkState, getNetworkStateAsync } from "expo-network";
 import NetworkError from "../src/components/NetworkError";
 
-const FILTER_CARD_HEIGHT = 220;
-const THUMBNAIL_SKELETON_HEIGHT = 360;
-const TAB_BAR_OFFSET = 75;
-
 export default function feed() {
-  //theme
-  const theme = useTheme();
   const { preferences } = useSettings();
 
   const [channels, setChannels] = useState<Channel[]>([]);
@@ -31,6 +23,8 @@ export default function feed() {
   const [videos, setVideos] = useState<Video[]>([]);
 
   const [loading, setLoading] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [maxDuration, setMaxDuration] = useState(preferences.defaultDuration);
   const preferencesRef = useRef(preferences);
@@ -65,12 +59,6 @@ export default function feed() {
     }
   }
 
-  //calculate the number of ThumbnailCardSkeletons required
-  const { height } = useWindowDimensions();
-  const skeletonCount = Math.ceil(
-    (height - FILTER_CARD_HEIGHT - TAB_BAR_OFFSET) / THUMBNAIL_SKELETON_HEIGHT,
-  );
-
   //filter out videos based on duration slider and channel filter
   const filteredVideos = useMemo(() => {
     return videos.filter((video) => {
@@ -82,6 +70,16 @@ export default function feed() {
       return durationMatch && channelMatch;
     });
   }, [maxDuration, selectedChannelId, videos]);
+
+  const channelFeeds = useMemo(
+    () => groupFeedByChannel(filteredVideos, channels),
+    [filteredVideos, channels],
+  );
+  const carouselKey = `${refreshVersion}:${maxDuration}:${selectedChannelId}`;
+  const carouselOffsets = useMemo(
+    () => new Map<Channel["id"], number>(),
+    [carouselKey],
+  );
 
   const channelsSnapshotRef = useRef("");
   const isFirstFocus = useRef(true);
@@ -167,6 +165,7 @@ export default function feed() {
       );
       console.log("FRESH FETCH");
       setVideos(allVideos);
+      setRefreshVersion((version) => version + 1);
     } catch (err) {
       console.log(`Failed to refresh Videos: `, err);
       throw err;
@@ -175,9 +174,21 @@ export default function feed() {
     }
   }
 
-  const renderVideoItem = useCallback(({ item }: { item: Video }) => {
-    return <ThumbnailCard video={item} />;
-  }, []);
+  const renderChannelItem = useCallback(({ item }: { item: ChannelFeed }) => {
+    return <ChannelFeedSection key={carouselKey} group={item} offsets={carouselOffsets} />;
+  }, [carouselKey, carouselOffsets]);
+
+  const filters = (
+    <FeedFilters
+      open={filtersOpen}
+      onToggle={() => setFiltersOpen((open) => !open)}
+      maxDuration={maxDuration}
+      setMaxDuration={setMaxDuration}
+      channels={channels}
+      selectedChannelId={selectedChannelId}
+      setSelectedChannelId={setSelectedChannelId}
+    />
+  );
 
   // console.log(JSON.stringify(videos, null, 2));
 
@@ -185,16 +196,12 @@ export default function feed() {
     return <NetworkError retry={retryConnection} error={error} />;
   }
 
-  if (loading) {
+  if (loading && videos.length === 0) {
     return (
       <PageView>
-        <FilterCardSkeleton />
+        {filters}
 
-        {Array.from({ length: Math.max(1, skeletonCount + 1) }).map(
-          (_, index) => (
-            <ThumbnailCardSkeleton key={index} /> // +1 to avoid empty space in case of tall screens
-          ),
-        )}
+        <LoadingSpinner />
       </PageView>
     );
   }
@@ -202,44 +209,18 @@ export default function feed() {
   return (
     <PageView>
       <FlatList
-        data={filteredVideos}
+        data={channelFeeds}
         contentContainerStyle={{
           paddingBottom: 75,
         }}
-        keyExtractor={(item) => item.id}
-        renderItem={renderVideoItem}
-        ListHeaderComponent={
-          <View
-            style={[
-              styles.filterCard,
-              { borderColor: theme.border, backgroundColor: theme.surface },
-            ]}
-          >
-            <CustomSlider
-              maxDuration={maxDuration}
-              setMaxDuration={setMaxDuration}
-            />
-            <ChannelFilter
-              channels={channels}
-              selectedChannelId={selectedChannelId}
-              setSelectedChannelId={setSelectedChannelId}
-            />
-          </View>
-        }
+        keyExtractor={(item) => String(item.channel.id)}
+        renderItem={renderChannelItem}
+        ListHeaderComponent={filters}
         refreshing={loading}
-        onRefresh={refreshVideos}
+        onRefresh={() => {
+          void refreshVideos().catch(() => setError("Could not reach the server"));
+        }}
       />
     </PageView>
   );
 }
-
-const styles = StyleSheet.create({
-  filterCard: {
-    borderWidth: 1,
-    borderRadius: 0,
-    minHeight: 200,
-    justifyContent: "center",
-    marginHorizontal: 20,
-    marginVertical: 10,
-  },
-});

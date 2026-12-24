@@ -1,4 +1,4 @@
-import { Tabs, usePathname } from "expo-router";
+import { Tabs } from "expo-router";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +13,12 @@ import {
   useTheme,
 } from "../src/settings/context";
 import { BootProvider } from "../src/boot/BootSplash";
+import {
+  PlayerChromeProvider,
+  usePlayerChrome,
+} from "../src/player/PlayerChrome";
+import { PlaybackProvider } from "../src/player/PlaybackProvider";
+import NativeVideoPlayer from "../src/player/NativeVideoPlayer";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,7 +31,11 @@ export default function TabLayout() {
   return (
     <SettingsProvider>
       <BootProvider>
-        <TabNavigator />
+        <PlayerChromeProvider>
+          <PlaybackProvider>
+            <TabNavigator />
+          </PlaybackProvider>
+        </PlayerChromeProvider>
       </BootProvider>
     </SettingsProvider>
   );
@@ -34,35 +44,40 @@ export default function TabLayout() {
 function TabNavigator() {
   const { preferences } = useSettings();
   const theme = useTheme();
-  const pathname = usePathname();
-  const isSpike = pathname === "/spike" || pathname === "/spike-control";
+  const { fullscreen } = usePlayerChrome();
 
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
 
+  const tabBarStyle = {
+    height: 58,
+    borderRadius: 0,
+    borderTopWidth: 1,
+    borderColor: theme.border,
+    backgroundColor: theme.tabBar,
+    elevation: 0,
+    shadowOpacity: 0,
+  };
+
   return (
     <GestureHandlerRootView
       style={{ backgroundColor: theme.background, flex: 1 }}
     >
-      <StatusBar style={preferences.theme === "dark" ? "light" : "dark"} />
+      <StatusBar
+        hidden={fullscreen}
+        style={preferences.theme === "dark" ? "light" : "dark"}
+      />
 
       <SafeAreaView
         style={{ flex: 1 }}
-        edges={isSpike ? [] : ["top", "right", "bottom", "left"]}
+        edges={fullscreen ? [] : ["top", "right", "bottom", "left"]}
       >
+        <View style={{ flex: 1 }}>
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarStyle: {
-              height: 58,
-              borderRadius: 0,
-              borderTopWidth: 1,
-              borderColor: theme.border,
-              backgroundColor: theme.tabBar,
-              elevation: 0,
-              shadowOpacity: 0,
-            },
+            tabBarStyle,
             tabBarItemStyle: { borderRadius: 0 },
             tabBarActiveBackgroundColor: theme.surfaceMuted,
             tabBarActiveTintColor: theme.tabIconSelected,
@@ -112,15 +127,13 @@ function TabNavigator() {
             name="player"
             options={{
               href: null,
+              tabBarStyle: fullscreen ? { display: "none" } : tabBarStyle,
             }}
           />
           <Tabs.Screen name="about" options={{ href: null }} />
-          <Tabs.Screen name="spike-control" options={{ href: null, tabBarStyle: { display: "none" } }} />
-          {/* <Tabs.Screen */}
-          {/*   name="spike" */}
-          {/*   options={{ href: null, tabBarStyle: { display: "none" } }} */}
-          {/* /> */}
         </Tabs>
+        <NativeVideoPlayer />
+        </View>
       </SafeAreaView>
     </GestureHandlerRootView>
   );
