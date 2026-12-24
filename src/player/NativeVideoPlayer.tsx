@@ -1,4 +1,5 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { BlurView } from "expo-blur";
 import { useEvent } from "expo";
 import type { File } from "expo-file-system";
 import * as ScreenOrientation from "expo-screen-orientation";
@@ -922,18 +923,44 @@ export default function NativeVideoPlayer() {
         </View>
       ) : null}
 
+      {showControls && controlsVisible && !showSpinner && !settingsOpen ? (
+        <View pointerEvents="box-none" style={styles.centerControls}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={playingEvent.isPlaying ? "Pause" : "Play"}
+            accessibilityState={{ disabled: !canControlPlayback }}
+            disabled={!canControlPlayback}
+            onPress={togglePlayback}
+            style={({ pressed }) => [
+              styles.centerPlaybackButton,
+              !canControlPlayback && styles.disabled,
+              pressed && styles.pressed,
+            ]}
+          >
+            <MaterialIcons name={playingEvent.isPlaying ? "pause" : "play-arrow"} size={36} color="#fff" />
+          </Pressable>
+        </View>
+      ) : null}
+
       {showControls && controlsVisible ? (
         <View
           pointerEvents="box-none"
           style={[
             styles.controlsLayer,
             {
-              paddingBottom: insetsForFullscreen.bottom + 8,
+              paddingBottom: insetsForFullscreen.bottom + 4,
               paddingLeft: insetsForFullscreen.left + 12,
               paddingRight: insetsForFullscreen.right + 12,
             },
           ]}
         >
+          <BlurView
+            pointerEvents="none"
+            tint="dark"
+            intensity={35}
+            experimentalBlurMethod="dimezisBlurView"
+            style={styles.glassOverlay}
+          />
           <View
             style={styles.seekArea}
             onLayout={(event) => {
@@ -980,12 +1007,6 @@ export default function NativeVideoPlayer() {
           </View>
 
           <View style={styles.controlRow}>
-            <IconButton
-              name={playingEvent.isPlaying ? "pause" : "play-arrow"}
-              label={playingEvent.isPlaying ? "Pause" : "Play"}
-              onPress={togglePlayback}
-              disabled={!canControlPlayback}
-            />
             <Text style={styles.timeText}>
               {formatClock(displayedTime)} / {formatClock(duration)}
             </Text>
@@ -1310,11 +1331,28 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 8,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    paddingTop: 2,
+  },
+  glassOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(20, 24, 30, 0.16)",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "rgba(255, 255, 255, 0.3)",
+  },
+  centerControls: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  centerPlaybackButton: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
   },
   seekArea: {
-    height: 32,
+    height: 24,
     justifyContent: "center",
     marginBottom: 2,
   },
@@ -1331,7 +1369,7 @@ const styles = StyleSheet.create({
   },
   seekThumb: {
     position: "absolute",
-    top: 10,
+    top: 6,
     width: 12,
     height: 12,
     borderRadius: 6,
@@ -1341,7 +1379,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 8,
   },
   controlSpacer: {
     flex: 1,

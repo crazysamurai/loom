@@ -45,21 +45,9 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
 
   return (
     <View
-      style={{
-        paddingHorizontal: 20,
-        // paddingTop: 10,
-
-        // backgroundColor: "#FAFAFA",
-        // borderColor: "#AAAAAA",
-        // borderWidth: 1,
-        // borderRadius: 0,
-        // marginHorizontal: 20,
-        // marginVertical: 10,
-        minHeight: 100,
-        justifyContent: "center",
-      }}
+      style={{ gap: 4 }}
     >
-      <Text style={[interfaceText.label, { color: theme.text }]}>
+      <Text style={{ fontSize: 16, fontWeight: "600", color: theme.text }}>
         {/* {maxDuration === MAX_DURATION ? "Any duration" : `Under ${maxDuration} minutes`} */}
         Under {maxDuration} minutes
       </Text>
@@ -97,7 +85,6 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
-          marginBottom: 20,
         }}
       >
         {durationOptions.map((duration) => (

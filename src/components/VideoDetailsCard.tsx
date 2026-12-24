@@ -1,94 +1,73 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../settings/context";
-import type { Video } from "../services/ytService";
-import { fetchVideoStats } from "../services/ytService";
+import { fetchVideoStats, type Video } from "../services/ytService";
 import { useEffect, useState } from "react";
 import { formatCount } from "../utils/formatCount";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Share from "./Share";
-import { interfaceText } from "../typography";
+import { loadChannels } from "../storage/channels";
 
-type Props = { video: Video };
-type Stats = {
-  viewCount: string;
-  likeCount: string;
-  favoriteCount: string;
-  commentCount: string;
-};
-
-export default function VideoDetailsCard({ video }: Props) {
+export default function VideoDetailsCard({ video }: { video: Video }) {
   const theme = useTheme();
-
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<{ id: string; likeCount?: string; viewCount?: string } | null>(null);
+  const [savedHandle, setSavedHandle] = useState<{ id: Video["channelId"]; handle: string } | null>(null);
 
   useEffect(() => {
-    async function loadStats() {
-      const stats = await fetchVideoStats(video.id);
-      setStats(stats);
-      // console.log(JSON.stringify(stats, null, 2));
-    }
-    loadStats();
-  }, [video.id]);
+    if (video.channelHandle) return;
+    let active = true;
+    loadChannels().then((channels) => {
+      const channel = channels.find((item) => String(item.id) === String(video.channelId));
+      if (active && channel?.handle) setSavedHandle({ id: video.channelId, handle: channel.handle });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [video.channelId, video.channelHandle]);
 
-  const likes = stats?.likeCount ? formatCount(stats.likeCount) : "--";
-  const views = stats?.viewCount ? formatCount(stats.viewCount) : "--";
+  useEffect(() => {
+    if (video.likeCount != null && video.viewCount != null) return;
+    let active = true;
+    fetchVideoStats(video.id)
+      .then((result) => {
+        if (active) setStats({ id: video.id, ...result });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [video.id, video.likeCount, video.viewCount]);
+
+  const currentStats = stats?.id === video.id ? stats : null;
+  const likes = video.likeCount ?? currentStats?.likeCount;
+  const views = video.viewCount ?? currentStats?.viewCount;
+  const handle = video.channelHandle ?? (savedHandle?.id === video.channelId ? savedHandle?.handle : undefined);
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.surface, borderColor: theme.border },
-      ]}
-    >
-      <Image
-        source={{
-          uri: video.avatar,
-        }}
-        style={[styles.profileImg, { borderColor: theme.border }]}
-      />
+    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <Text style={[styles.title, { color: theme.text }]}>{video.title}</Text>
 
-      <View style={styles.metadata}>
-        <Text
-          style={[styles.profileName, { color: theme.text }]}
-          numberOfLines={2}
-        >
-          {video.title}
-        </Text>
+      <View style={styles.channel}>
+        {video.avatar ? (
+          <Image source={{ uri: video.avatar }} style={styles.avatar} />
+        ) : null}
+        <View style={styles.channelText}>
+          <Text style={[styles.channelName, { color: theme.text }]} numberOfLines={2}>
+            {video.channelTitle}
+          </Text>
+          {handle ? <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>
+            @{handle.replace(/^@/, "")}
+          </Text> : null}
+        </View>
+      </View>
 
-        <View style={styles.stats}>
-          <View style={styles.statItem}>
-            <MaterialIcons
-              name="access-time-filled"
-              size={18}
-              color={theme.tint}
-            />
-            <Text
-              style={[styles.statText, { color: theme.textMuted }]}
-              numberOfLines={1}
-            >
-              {video.publishedAtFormatted}
-            </Text>
-          </View>
-
-          <View style={styles.statItem}>
-            <MaterialIcons name="thumb-up" size={18} color={theme.tint} />
-            <Text
-              style={[styles.statText, { color: theme.textMuted }]}
-              numberOfLines={1}
-            >
-              {likes}
-            </Text>
-          </View>
-
-          <View style={styles.statItem}>
-            <MaterialIcons name="visibility" size={18} color={theme.tint} />
-            <Text
-              style={[styles.statText, { color: theme.textMuted }]}
-              numberOfLines={1}
-            >
-              {views}
-            </Text>
-          </View>
+      <View style={styles.actions}>
+        <View style={styles.item}>
+          <MaterialIcons name="access-time-filled" size={16} color={theme.textMuted} />
+          <Text style={[styles.detail, { color: theme.textMuted }]}>{video.publishedAtFormatted}</Text>
+        </View>
+        <View style={styles.item}>
+          <MaterialIcons name="visibility" size={16} color={theme.textMuted} />
+          <Text style={[styles.detail, { color: theme.textMuted }]}>{views != null ? formatCount(views) : "--"}</Text>
+        </View>
+        <View style={styles.item}>
+          <MaterialIcons name="thumb-up" size={16} color={theme.textMuted} />
+          <Text style={[styles.detail, { color: theme.textMuted }]}>{likes != null ? formatCount(likes) : "--"}</Text>
         </View>
         <Share video={video} />
       </View>
@@ -98,47 +77,19 @@ export default function VideoDetailsCard({ video }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: "row",
     borderWidth: 1,
     borderRadius: 0,
     marginHorizontal: 20,
     marginVertical: 10,
-    minHeight: 112,
-    alignItems: "center",
     padding: 12,
-    columnGap: 12,
+    gap: 12,
   },
-  stats: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    columnGap: 10,
-    marginTop: 10,
-  },
-  statItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 4,
-    flexShrink: 1,
-  },
-  statText: {
-    ...interfaceText.metadata,
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  profileName: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
-  profileImg: {
-    borderRadius: 0,
-    width: 60,
-    height: 60,
-    borderWidth: 1,
-  },
-  metadata: {
-    flex: 1,
-    justifyContent: "center",
-  },
+  title: { fontSize: 20, fontWeight: "700" },
+  channel: { flexDirection: "row", alignItems: "center", gap: 12 },
+  avatar: { width: 44, height: 44, borderRadius: 0 },
+  channelName: { fontSize: 15, fontWeight: "500", flexShrink: 1 },
+  channelText: { flexShrink: 1, gap: 2 },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
+  item: { flexDirection: "row", alignItems: "center", gap: 4 },
+  detail: { fontSize: 14 },
 });

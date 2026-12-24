@@ -66,7 +66,7 @@ export default function ChannelFeedSection({ group, offsets }: Props) {
 const styles = StyleSheet.create({
   section: { marginTop: 18, marginBottom: 16 },
   header: { flexDirection: "row", alignItems: "center", marginHorizontal: 20, gap: 12, marginBottom: 14 },
-  avatar: { width: 52, height: 52, borderRadius: 26 },
+  avatar: { width: 52, height: 52, borderRadius: 0 },
   headerText: { flex: 1 },
   name: { fontSize: 20, fontWeight: "700" },
   detail: { fontSize: 13 },

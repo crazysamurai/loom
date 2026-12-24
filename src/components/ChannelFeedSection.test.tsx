@@ -34,6 +34,7 @@ vi.mock("react-native", async () => {
   };
 });
 vi.mock("expo-router", () => ({ router: { push: mocks.push } }));
+vi.mock("@expo/vector-icons/MaterialIcons", () => ({ default: () => null }));
 vi.mock("../settings/context", () => ({
   useTheme: () => ({ text: "text", textMuted: "muted", surface: "surface", surfaceMuted: "mutedSurface", border: "border" }),
 }));

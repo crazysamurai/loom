@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { interfaceText } from "../typography";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../settings/context";
 
 type Props = {
@@ -40,8 +40,9 @@ export default function AddChannelInput({
 
   return (
     <View style={styles.container}>
-      <Text style={[interfaceText.label, styles.label, { color: theme.text }]}>Add Channel</Text>
+      <Text style={[styles.label, { color: theme.text }]}>Add Channel</Text>
 
+      <View style={styles.inputRow}>
       <TextInput
         placeholder="@ChannelHandle"
         placeholderTextColor={theme.textMuted}
@@ -50,6 +51,7 @@ export default function AddChannelInput({
         onBlur={() => setFocused(false)}
         value={input}
         onChangeText={setInput}
+        onSubmitEditing={handleAdd}
         style={[
           styles.input,
           {
@@ -59,13 +61,16 @@ export default function AddChannelInput({
           },
         ]}
       />
-      {error ? <Text style={{ color: theme.error }}>{error}</Text> : null}
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Add channel"
         style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.surfaceMuted : theme.tabBar, borderColor: theme.border }]}
         onPress={handleAdd}
       >
-        <Text style={[styles.buttonText, interfaceText.label, { color: theme.text }]}>Add</Text>
+        <Ionicons name="add" size={24} color={theme.text} />
       </Pressable>
+      </View>
+      {error ? <Text style={{ color: theme.error }}>{error}</Text> : null}
     </View>
   );
 }
@@ -77,10 +82,18 @@ const styles = StyleSheet.create({
   },
 
   label: {
+    fontSize: 28,
+    fontWeight: "700",
     marginBottom: 12,
   },
 
+  inputRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+
   input: {
+    flex: 1,
     borderRadius: 0,
     paddingHorizontal: 16,
     paddingVertical: 14,
@@ -90,19 +103,9 @@ const styles = StyleSheet.create({
 
   button: {
     borderWidth: 1,
-    marginTop: 12,
     borderRadius: 0,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    justifyContent: "center",
     alignItems: "center",
-  },
-
-  buttonText: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  errorText: {
-    color: "red",
-    fontSize: 16,
   },
 });

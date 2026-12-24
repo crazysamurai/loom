@@ -119,8 +119,8 @@ const styles = StyleSheet.create({
   filterCard: {
     borderWidth: 1,
     borderRadius: 0,
-    minHeight: 200,
-    justifyContent: "center",
-    marginTop: 10,
+    padding: 16,
+    gap: 16,
+    marginTop: 12,
   },
 });

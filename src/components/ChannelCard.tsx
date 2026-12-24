@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, Image, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../settings/context";
 import { interfaceText } from "../typography";
 
@@ -40,6 +41,8 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
         }}
       >
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${name}`}
           style={{
             borderWidth: 1,
             borderColor: theme.border,
@@ -51,16 +54,7 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
           }}
           onPress={onRemove}
         >
-          <Text
-            style={{
-              fontWeight: "bold",
-              fontSize: 20,
-              textAlign: "center",
-              color: theme.tabIconDefault,
-            }}
-          >
-            X
-          </Text>
+          <Ionicons name="remove" size={24} color={theme.tabIconDefault} />
         </Pressable>
       </View>
     </View>

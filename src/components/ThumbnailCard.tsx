@@ -3,7 +3,9 @@ import type { Video } from "../services/ytService";
 import { router } from "expo-router";
 import { useTheme } from "../settings/context";
 import { memo } from "react";
-import { interfaceText, monoFont } from "../typography";
+import { monoFont } from "../typography";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { formatCount } from "../utils/formatCount";
 
 type Props = {
   video: Video;
@@ -42,13 +44,6 @@ function ThumbnailCard({ video, flush = false }: Props) {
           <Text style={styles.duration}>{video.formattedDuration}</Text>
         </View>
         <View style={[styles.about, { borderTopColor: theme.border }]}>
-          <Image
-            source={{
-              uri: video.avatar,
-            }}
-            style={[styles.profileImg, { borderColor: theme.border }]}
-          ></Image>
-
           <View style={[styles.metadata]}>
             <Text
               style={[styles.profileName, { color: theme.text }]}
@@ -56,9 +51,19 @@ function ThumbnailCard({ video, flush = false }: Props) {
             >
               {video.title}
             </Text>
-            <Text style={[interfaceText.metadata, { color: theme.textMuted }]} numberOfLines={1}>
-              {video.channelTitle} · {video.publishedAtFormatted}
+            <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>
+              {video.publishedAtFormatted}
             </Text>
+            <View style={styles.stats}>
+              <View style={styles.stat}>
+                <MaterialIcons name="thumb-up" size={16} color={theme.textMuted} />
+                <Text style={[styles.detail, { color: theme.textMuted }]}>{video.likeCount != null ? formatCount(video.likeCount) : "--"}</Text>
+              </View>
+              <View style={styles.stat}>
+                <MaterialIcons name="visibility" size={16} color={theme.textMuted} />
+                <Text style={[styles.detail, { color: theme.textMuted }]}>{video.viewCount != null ? formatCount(video.viewCount) : "--"}</Text>
+              </View>
+            </View>
           </View>
         </View>
       </View>
@@ -96,40 +101,22 @@ const styles = StyleSheet.create({
     borderRadius: 0,
   },
   about: {
-    minHeight: 84,
-    paddingVertical: 10,
-    paddingRight: 12,
+    padding: 12,
     borderTopWidth: 1,
     borderTopColor: "transparent",
     // borderWidth: 1,
     width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
   },
   profileName: {
-    fontSize: 18,
-    fontWeight: "500",
-  },
-  profileImg: {
-    borderRadius: 0,
-    width: 44,
-    height: 44,
-    borderWidth: 1,
-    // backgroundColor: "black",
-    marginHorizontal: 10,
-  },
-  profileText: {
-    fontSize: 14,
-    fontWeight: "500",
+    fontSize: 16,
+    fontWeight: "600",
   },
   metadata: {
-    // borderWidth: 1,
-    flexDirection: "column",
-    height: 80,
-    flex: 1,
-    justifyContent: "center",
-    // marginEnd: 10,
+    gap: 6,
   },
+  detail: { fontSize: 14 },
+  stats: { flexDirection: "row", gap: 16 },
+  stat: { flexDirection: "row", alignItems: "center", gap: 4 },
   duration: {
     position: "absolute",
     right: 8,
