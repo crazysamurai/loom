@@ -1,12 +1,17 @@
-import { Tabs } from "expo-router";
+import { Tabs, usePathname } from "expo-router";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as SplashScreen from "expo-splash-screen";
-import { BlurView } from "expo-blur";
-import { SettingsProvider, useSettings, useTheme } from "../src/settings/context";
+import { View } from "react-native";
+import { interfaceText } from "../src/typography";
+import {
+  SettingsProvider,
+  useSettings,
+  useTheme,
+} from "../src/settings/context";
 import { BootProvider } from "../src/boot/BootSplash";
 
 SplashScreen.preventAutoHideAsync();
@@ -29,6 +34,8 @@ export default function TabLayout() {
 function TabNavigator() {
   const { preferences } = useSettings();
   const theme = useTheme();
+  const pathname = usePathname();
+  const isSpike = pathname === "/spike" || pathname === "/spike-control";
 
   useEffect(() => {
     SplashScreen.hideAsync();
@@ -40,43 +47,28 @@ function TabNavigator() {
     >
       <StatusBar style={preferences.theme === "dark" ? "light" : "dark"} />
 
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView
+        style={{ flex: 1 }}
+        edges={isSpike ? [] : ["top", "right", "bottom", "left"]}
+      >
         <Tabs
           screenOptions={{
             headerShown: false,
             tabBarStyle: {
-              position: "absolute",
-              bottom: 10,
-              height: 55,
-              marginHorizontal: 20,
-              borderRadius: 25,
-              borderWidth: 2,
+              height: 58,
+              borderRadius: 0,
+              borderTopWidth: 1,
               borderColor: theme.border,
-              // backgroundColor: theme.tabBar,
-              backgroundColor: theme.tabBarBlurred,
-              borderTopWidth: 2,
-              elevation: 10,
+              backgroundColor: theme.tabBar,
+              elevation: 0,
               shadowOpacity: 0,
             },
-
+            tabBarItemStyle: { borderRadius: 0 },
+            tabBarActiveBackgroundColor: theme.surfaceMuted,
             tabBarActiveTintColor: theme.tabIconSelected,
 
             tabBarInactiveTintColor: theme.tabIconDefault,
-            tabBarLabelStyle: {
-              fontSize: 12,
-              fontWeight: "normal",
-            },
-            tabBarBackground: () => (
-              <BlurView
-                intensity={40}
-              tint={preferences.theme}
-                style={{
-                  flex: 1,
-                  borderRadius: 25,
-                  overflow: "hidden",
-                }}
-              />
-            ),
+            tabBarLabelStyle: interfaceText.label,
           }}
         >
           <Tabs.Screen
@@ -90,8 +82,8 @@ function TabNavigator() {
             name="feed"
             options={{
               title: "Feed",
-              tabBarIcon: ({ color }) => (
-                <MaterialIcons name="play-arrow" size={24} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon name="play-arrow" color={color} focused={focused} />
               ),
             }}
           />
@@ -100,8 +92,8 @@ function TabNavigator() {
             name="subs"
             options={{
               title: "Channels",
-              tabBarIcon: ({ color }) => (
-                <MaterialIcons name="subscriptions" size={24} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon name="subscriptions" color={color} focused={focused} />
               ),
             }}
           />
@@ -110,8 +102,8 @@ function TabNavigator() {
             name="settings"
             options={{
               title: "Settings",
-              tabBarIcon: ({ color }) => (
-                <MaterialIcons name="settings" size={24} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <TabIcon name="settings" color={color} focused={focused} />
               ),
             }}
           />
@@ -122,12 +114,38 @@ function TabNavigator() {
               href: null,
             }}
           />
-          <Tabs.Screen
-            name="about"
-            options={{ href: null }}
-          />
+          <Tabs.Screen name="about" options={{ href: null }} />
+          <Tabs.Screen name="spike-control" options={{ href: null, tabBarStyle: { display: "none" } }} />
+          {/* <Tabs.Screen */}
+          {/*   name="spike" */}
+          {/*   options={{ href: null, tabBarStyle: { display: "none" } }} */}
+          {/* /> */}
         </Tabs>
       </SafeAreaView>
     </GestureHandlerRootView>
+  );
+}
+
+function TabIcon({
+  name,
+  color,
+  focused,
+}: {
+  name: React.ComponentProps<typeof MaterialIcons>["name"];
+  color: string;
+  focused: boolean;
+}) {
+  return (
+    <View style={{ alignItems: "center" }}>
+      <View
+        style={{
+          width: 20,
+          height: 2,
+          marginBottom: 2,
+          backgroundColor: focused ? color : "transparent",
+        }}
+      />
+      <MaterialIcons name={name} size={22} color={color} />
+    </View>
   );
 }

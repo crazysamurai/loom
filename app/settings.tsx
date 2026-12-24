@@ -12,6 +12,7 @@ import {
   type NetworkStatus,
 } from "../src/services/netStatus";
 import { loadChannels } from "../src/storage/channels";
+import { interfaceText } from "../src/typography";
 
 type PreferenceField = keyof Preferences;
 const maxDurations = [90, 100, 120, 140, 160, 180];
@@ -82,7 +83,7 @@ export default function Settings() {
         <Text style={[styles.title, { color: theme.text }]}>Settings</Text>
 
         {/* Appearance section */}
-        <Text style={[styles.section, { color: theme.title }]}>Appearance</Text>
+        <Text style={[styles.section, { color: theme.title, borderTopColor: theme.border }]}>Appearance</Text>
         <View style={styles.row}>
           {(["light", "dark"] as const).map((value) => (
             <Choice
@@ -99,7 +100,7 @@ export default function Settings() {
         ) : null}
 
         {/* Feed section */}
-        <Text style={[styles.section, { color: theme.title }]}>Feed</Text>
+        <Text style={[styles.section, { color: theme.title, borderTopColor: theme.border }]}>Feed</Text>
         <Text style={[styles.label, { color: theme.text }]}>
           Default duration
         </Text>
@@ -140,7 +141,7 @@ export default function Settings() {
         ) : null}
 
         {/* Channels section */}
-        <Text style={[styles.section, { color: theme.title }]}>Channels</Text>
+        <Text style={[styles.section, { color: theme.title, borderTopColor: theme.border }]}>Channels</Text>
         <SettingStepper
           label="Maximum channels"
           value={preferences.maximumChannels}
@@ -169,7 +170,7 @@ export default function Settings() {
         ) : null}
 
         {/* Connectivity section */}
-        <Text style={[styles.section, { color: theme.title }]}>
+        <Text style={[styles.section, { color: theme.title, borderTopColor: theme.border }]}>
           Connectivity
         </Text>
         <View style={styles.statusRow}>
@@ -217,12 +218,17 @@ function Choice({
   return (
     <Pressable
       onPress={onPress}
-      style={[
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [
         styles.choice,
-        { backgroundColor: selected ? theme.tabBar : theme.surfaceMuted },
+        {
+          backgroundColor: pressed || selected ? theme.surfaceMuted : theme.surface,
+          borderColor: selected ? theme.accent : theme.border,
+        },
       ]}
     >
-      <Text style={{ color: theme.text }}>{label}</Text>
+      <Text style={[interfaceText.label, { color: selected ? theme.accent : theme.text }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -266,11 +272,11 @@ function SettingStepper({
 const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 100, gap: 12 },
   title: { fontSize: 28, fontWeight: "700" },
-  section: { fontSize: 18, fontWeight: "600", marginTop: 12 },
+  section: { ...interfaceText.label, marginTop: 12, paddingTop: 12, borderTopWidth: 1 },
   label: { fontSize: 16, marginTop: 8 },
   row: { flexDirection: "row", gap: 8 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  choice: { borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
+  choice: { borderRadius: 0, borderWidth: 1, minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 12 },
   stepper: {
     flexDirection: "row",
     justifyContent: "space-between",

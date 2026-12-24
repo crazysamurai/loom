@@ -60,38 +60,37 @@ export default function ThumbnailCardSkeleton() {
 
 const styles = StyleSheet.create({
   skeletonCard: {
-    borderWidth: 4,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: 0,
     marginHorizontal: 20,
     marginVertical: 10,
-    minHeight: 340,
-    alignItems: "center",
+    overflow: "hidden",
   },
 
   skeletonThumbnail: {
-    width: "98%",
+    width: "100%",
     aspectRatio: 16 / 9,
-    marginTop: 5,
-    borderRadius: 6,
+    borderRadius: 0,
   },
 
   skeletonAbout: {
-    height: 100,
+    minHeight: 84,
+    paddingVertical: 10,
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
   },
 
   skeletonAvatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 100,
+    width: 44,
+    height: 44,
+    borderRadius: 0,
     marginHorizontal: 10,
   },
 
   skeletonMetadata: {
-    height: 80,
-    width: "72%",
+    flex: 1,
+    marginRight: 12,
     justifyContent: "center",
     rowGap: 8,
   },
@@ -99,18 +98,18 @@ const styles = StyleSheet.create({
   skeletonTitle: {
     height: 18,
     width: "90%",
-    borderRadius: 4,
+    borderRadius: 0,
   },
 
   skeletonLine: {
     height: 14,
     width: "60%",
-    borderRadius: 4,
+    borderRadius: 0,
   },
 
   skeletonLineShort: {
     height: 14,
     width: "40%",
-    borderRadius: 4,
+    borderRadius: 0,
   },
 });

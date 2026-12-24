@@ -3,12 +3,20 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { shareHandler } from "../services/shareService";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useTheme } from "../settings/context";
+import { interfaceText } from "../typography";
 
 export default function Share(props: { video: Video }) {
   const theme = useTheme();
   return (
     <View>
-      <Pressable onPress={async () => await shareHandler(props.video)}>
+      <Pressable
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.button, {
+          borderColor: theme.border,
+          backgroundColor: pressed ? theme.surfaceMuted : theme.surface,
+        }]}
+        onPress={async () => await shareHandler(props.video)}
+      >
         <View style={styles.controls}>
           <View style={styles.controlItem}>
             <MaterialIcons name="share" size={18} color={theme.share} />
@@ -32,7 +40,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     columnGap: 10,
+  },
+  button: {
+    alignSelf: "flex-start",
+    borderWidth: 1,
     marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
   controlItem: {
     flexDirection: "row",
@@ -41,15 +55,14 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   statText: {
-    fontSize: 13,
-    fontWeight: "600",
+    ...interfaceText.label,
   },
   profileName: {
     fontSize: 18,
     fontWeight: "600",
   },
   profileImg: {
-    borderRadius: 100,
+    borderRadius: 0,
     width: 60,
     height: 60,
   },

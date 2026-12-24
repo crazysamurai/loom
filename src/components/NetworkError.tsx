@@ -29,7 +29,7 @@ export default function NetworkError({ retry, error }: Params) {
         <Text style={{ color: theme.text }}>Looks like you're offline</Text>
 
         <Pressable
-          style={[styles.button, { backgroundColor: theme.tabBar }]}
+          style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.surfaceMuted : theme.tabBar, borderColor: theme.border }]}
           onPress={retry}
         >
           <Text style={[styles.buttonText, { color: theme.text }]}>
@@ -47,8 +47,9 @@ export default function NetworkError({ retry, error }: Params) {
 
 const styles = StyleSheet.create({
   button: {
+    borderWidth: 1,
     marginVertical: 12,
-    borderRadius: 25,
+    borderRadius: 0,
     padding: 14,
     alignItems: "center",
   },

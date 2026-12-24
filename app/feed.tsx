@@ -16,7 +16,6 @@ import { useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useNetworkState, getNetworkStateAsync } from "expo-network";
 import NetworkError from "../src/components/NetworkError";
-import { shouldReloadAfterReconnect } from "../src/feed/reconnect";
 
 const FILTER_CARD_HEIGHT = 220;
 const THUMBNAIL_SKELETON_HEIGHT = 360;
@@ -55,25 +54,10 @@ export default function feed() {
     setIsOffline(networkState.isInternetReachable === false);
   }, [networkState.isInternetReachable]);
 
-  const prevOfflineRef = useRef(isOffline);
-  useEffect(() => {
-    const wasOffline = prevOfflineRef.current;
-    prevOfflineRef.current = isOffline;
-    if (
-      shouldReloadAfterReconnect(
-        wasOffline,
-        isOffline,
-        isFirstFocus.current,
-      )
-    ) {
-      loadFeedData();
-    }
-  }, [isOffline]);
-
   async function retryConnection() {
     setError("");
     try {
-      await loadFeedData();
+      await refreshVideos();
       setIsOffline(false);
     } catch (err) {
       setError("Could not reach the server");
@@ -111,47 +95,44 @@ export default function feed() {
         const state = await getNetworkStateAsync();
         setIsOffline(state.isInternetReachable === false);
         if (state.isInternetReachable === false) return;
-        await loadFeedData();
+
+        let savedChannels: Channel[];
+        try {
+          savedChannels = await loadChannels();
+        } catch (err) {
+          console.log(err);
+          return;
+        }
+
+        let selectedChannelPresent = false;
+        for (let channel of savedChannels) {
+          if (channel.id === selectedChannelIdRef.current) {
+            selectedChannelPresent = true;
+            break;
+          }
+        }
+        if (!selectedChannelPresent) setSelectedChannelId(null);
+
+        const snapshot = savedChannels
+          .map((c: Channel) => c.id)
+          .sort()
+          .join(",");
+        const channelsChanged = snapshot !== channelsSnapshotRef.current;
+        channelsSnapshotRef.current = snapshot;
+        setChannels(savedChannels);
+
+        if (isFirstFocus.current) {
+          isFirstFocus.current = false;
+          if (savedChannels.length > 0) await fetchCachedVideos(savedChannels);
+        } else if (channelsChanged) {
+          await refreshVideos(savedChannels);
+        } else if (savedChannels.length > 0) {
+          await fetchCachedVideos(savedChannels);
+        }
       }
       handleFocus();
     }, []),
   );
-
-  async function loadFeedData() {
-    let savedChannels: Channel[];
-    try {
-      savedChannels = await loadChannels();
-    } catch (err) {
-      console.log(err);
-      return;
-    }
-
-    let selectedChannelPresent = false;
-    for (let channel of savedChannels) {
-      if (channel.id === selectedChannelIdRef.current) {
-        selectedChannelPresent = true;
-        break;
-      }
-    }
-    if (!selectedChannelPresent) setSelectedChannelId(null);
-
-    const snapshot = savedChannels
-      .map((c: Channel) => c.id)
-      .sort()
-      .join(",");
-    const channelsChanged = snapshot !== channelsSnapshotRef.current;
-    channelsSnapshotRef.current = snapshot;
-    setChannels(savedChannels);
-
-    if (isFirstFocus.current) {
-      isFirstFocus.current = false;
-      if (savedChannels.length > 0) await fetchCachedVideos(savedChannels);
-    } else if (channelsChanged) {
-      await refreshVideos(savedChannels);
-    } else if (savedChannels.length > 0) {
-      await fetchCachedVideos(savedChannels);
-    }
-  }
 
   async function fetchCachedVideos(channelsToCheck?: Channel[]) {
     const activeChannels = channelsToCheck ?? channels;
@@ -254,8 +235,8 @@ export default function feed() {
 
 const styles = StyleSheet.create({
   filterCard: {
-    borderWidth: 4,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: 0,
     minHeight: 200,
     justifyContent: "center",
     marginHorizontal: 20,

@@ -57,8 +57,8 @@ export default function FilterCardSkeleton() {
 
 const styles = StyleSheet.create({
   skeletonCard: {
-    borderWidth: 4,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: 0,
     minHeight: 200,
     justifyContent: "center",
     marginHorizontal: 20,
@@ -74,14 +74,14 @@ const styles = StyleSheet.create({
   titleLine: {
     height: 18,
     width: 145,
-    borderRadius: 4,
+    borderRadius: 0,
     marginBottom: 18,
   },
 
   sliderTrack: {
     height: 6,
     width: "100%",
-    borderRadius: 3,
+    borderRadius: 0,
   },
 
   markRow: {
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   mark: {
     height: 14,
     width: 28,
-    borderRadius: 4,
+    borderRadius: 0,
   },
 
   channelRow: {
@@ -106,6 +106,6 @@ const styles = StyleSheet.create({
   avatar: {
     width: 60,
     height: 60,
-    borderRadius: 100,
+    borderRadius: 0,
   },
 });

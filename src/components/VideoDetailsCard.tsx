@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { formatCount } from "../utils/formatCount";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Share from "./Share";
+import { interfaceText } from "../typography";
 
 type Props = { video: Video };
 type Stats = {
@@ -36,14 +37,14 @@ export default function VideoDetailsCard({ video }: Props) {
     <View
       style={[
         styles.card,
-        { backgroundColor: theme.surface, borderColor: theme.tabBar },
+        { backgroundColor: theme.surface, borderColor: theme.border },
       ]}
     >
       <Image
         source={{
           uri: video.avatar,
         }}
-        style={styles.profileImg}
+        style={[styles.profileImg, { borderColor: theme.border }]}
       />
 
       <View style={styles.metadata}>
@@ -98,8 +99,8 @@ export default function VideoDetailsCard({ video }: Props) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
-    borderWidth: 2,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: 0,
     marginHorizontal: 20,
     marginVertical: 10,
     minHeight: 112,
@@ -122,6 +123,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   statText: {
+    ...interfaceText.metadata,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -130,9 +132,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   profileImg: {
-    borderRadius: 100,
+    borderRadius: 0,
     width: 60,
     height: 60,
+    borderWidth: 1,
   },
   metadata: {
     flex: 1,

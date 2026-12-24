@@ -3,6 +3,7 @@ import { useSharedValue } from "react-native-reanimated";
 import { View, Text } from "react-native";
 import { useEffect, useMemo } from "react";
 import { getDurationOptions } from "../settings/preferences";
+import { interfaceText } from "../typography";
 import { useSettings, useTheme } from "../settings/context";
 
 const SLIDER_HEIGHT = 6;
@@ -50,15 +51,15 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
 
         // backgroundColor: "#FAFAFA",
         // borderColor: "#AAAAAA",
-        // borderWidth: 4,
-        // borderRadius: 12,
+        // borderWidth: 1,
+        // borderRadius: 0,
         // marginHorizontal: 20,
         // marginVertical: 10,
         minHeight: 100,
         justifyContent: "center",
       }}
     >
-      <Text style={{ color: theme.text, fontSize: 16 }}>
+      <Text style={[interfaceText.label, { color: theme.text }]}>
         {/* {maxDuration === MAX_DURATION ? "Any duration" : `Under ${maxDuration} minutes`} */}
         Under {maxDuration} minutes
       </Text>
@@ -75,13 +76,13 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
         markStyle={{
           backgroundColor: theme.trackMin,
           height: MARK_SIZE,
-          borderRadius: 2,
-          transform: [{ rotate: "45deg" }],
+          borderRadius: 0,
         }}
         theme={{
           minimumTrackTintColor: theme.trackMin,
           maximumTrackTintColor: theme.trackMax,
         }}
+        renderThumb={() => <View style={{ width: 15, height: 22, backgroundColor: theme.accent }} />}
         renderBubble={() => null}
         onSlidingComplete={(value) => {
           const durationIndex = Math.round(value);
@@ -100,7 +101,7 @@ export default function CustomSlider({ maxDuration, setMaxDuration }: Props) {
         }}
       >
         {durationOptions.map((duration) => (
-          <Text key={duration} style={{ color: theme.textMuted, fontSize: 14 }}>
+          <Text key={duration} style={[interfaceText.metadata, { color: theme.textMuted }]}>
             {duration}
           </Text>
         ))}

@@ -3,6 +3,7 @@ import type { Video } from "../services/ytService";
 import { router } from "expo-router";
 import { useTheme } from "../settings/context";
 import { memo } from "react";
+import { interfaceText, monoFont } from "../typography";
 
 type Props = {
   video: Video;
@@ -13,6 +14,7 @@ function ThumbnailCard({ video }: Props) {
 
   return (
     <Pressable
+      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
       onPress={() =>
         router.push({
           pathname: "/player",
@@ -37,12 +39,12 @@ function ThumbnailCard({ video }: Props) {
           ></Image>
           <Text style={styles.duration}>{video.formattedDuration}</Text>
         </View>
-        <View style={styles.about}>
+        <View style={[styles.about, { borderTopColor: theme.border }]}>
           <Image
             source={{
               uri: video.avatar,
             }}
-            style={styles.profileImg}
+            style={[styles.profileImg, { borderColor: theme.border }]}
           ></Image>
 
           <View style={[styles.metadata]}>
@@ -52,11 +54,8 @@ function ThumbnailCard({ video }: Props) {
             >
               {video.title}
             </Text>
-            <Text style={[styles.profileText, { color: theme.textMuted }]}>
-              {video.channelTitle}
-            </Text>
-            <Text style={[styles.profileText, { color: theme.textMuted }]}>
-              {video.publishedAtFormatted}
+            <Text style={[interfaceText.metadata, { color: theme.textMuted }]} numberOfLines={1}>
+              {video.channelTitle} · {video.publishedAtFormatted}
             </Text>
           </View>
         </View>
@@ -72,30 +71,31 @@ export default memo(ThumbnailCard);
 const styles = StyleSheet.create({
   card: {
     flexDirection: "column",
-    borderWidth: 4,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: 0,
     marginHorizontal: 20,
     marginVertical: 10,
-    minHeight: 340,
-    //justifyContent: "center",
-    alignItems: "center",
+    overflow: "hidden",
   },
   thumbnail: {
-    width: "98%",
+    width: "100%",
     aspectRatio: 16 / 9,
-    marginTop: 5,
-    borderRadius: 6,
+    borderRadius: 0,
     overflow: "hidden",
     position: "relative",
   },
   thumbnailImage: {
     width: "100%",
     height: "100%",
-    borderRadius: 6,
+    borderRadius: 0,
   },
   about: {
-    height: 100,
-    // borderWidth: 2,
+    minHeight: 84,
+    paddingVertical: 10,
+    paddingRight: 12,
+    borderTopWidth: 1,
+    borderTopColor: "transparent",
+    // borderWidth: 1,
     width: "100%",
     flexDirection: "row",
     alignItems: "center",
@@ -105,9 +105,10 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   profileImg: {
-    borderRadius: 100,
-    width: 60,
-    height: 60,
+    borderRadius: 0,
+    width: 44,
+    height: 44,
+    borderWidth: 1,
     // backgroundColor: "black",
     marginHorizontal: 10,
   },
@@ -116,10 +117,10 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   metadata: {
-    // borderWidth: 2,
+    // borderWidth: 1,
     flexDirection: "column",
     height: 80,
-    width: "72%",
+    flex: 1,
     justifyContent: "center",
     // marginEnd: 10,
   },
@@ -130,10 +131,11 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.85)",
     color: "#FFFFFF",
     fontSize: 12,
+    fontFamily: monoFont,
     fontWeight: "800",
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: 0,
     overflow: "hidden",
   },
 });

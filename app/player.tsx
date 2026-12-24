@@ -11,6 +11,7 @@ import { loadFeed } from "../src/storage/feed";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useFocusEffect } from "expo-router";
 import ThumbnailCard from "../src/components/ThumbnailCard";
+import { interfaceText } from "../src/typography";
 import { useTheme } from "../src/settings/context";
 
 export default function Player() {
@@ -132,8 +133,7 @@ export default function Player() {
 }
 const styles = StyleSheet.create({
   label: {
-    fontSize: 18,
-    fontWeight: "500",
+    ...interfaceText.label,
     marginVertical: 8,
     marginHorizontal: 20,
   },

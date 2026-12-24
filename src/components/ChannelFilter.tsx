@@ -1,6 +1,7 @@
-import { StyleSheet, View, FlatList, Image, Pressable } from "react-native";
+import { View, FlatList, Image, Pressable, Text } from "react-native";
 import type { Channel } from "../storage/channels";
 import { useTheme } from "../settings/context";
+import { interfaceText } from "../typography";
 
 type Props = {
   channels: Channel[];
@@ -15,16 +16,22 @@ export default function ChannelFilter({
 }: Props) {
   //theme
   const theme = useTheme();
+  if (channels.length === 0) return null;
 
   return (
-    <View style={{ paddingLeft: 10 }}>
+    <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
+      <Text style={[interfaceText.label, { color: theme.textMuted, marginBottom: 8 }]}>Channels</Text>
       <FlatList
         horizontal
         data={channels}
         showsHorizontalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View style={{ width: 8 }} />}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={item.name}
+            accessibilityState={{ selected: selectedChannelId === item.id }}
             onPress={() => {
               if (selectedChannelId === item.id) {
                 setSelectedChannelId(null);
@@ -38,11 +45,11 @@ export default function ChannelFilter({
               style={{
                 height: 60,
                 width: 60,
-                borderWidth: 4,
-                borderRadius: 100,
+                borderWidth: 1,
+                borderRadius: 0,
                 justifyContent: "space-between",
                 borderColor:
-                  selectedChannelId === item.id ? theme.accent : "transparent",
+                  selectedChannelId === item.id ? theme.accent : theme.border,
               }}
             ></Image>
           </Pressable>
@@ -51,5 +58,3 @@ export default function ChannelFilter({
     </View>
   );
 }
-
-const styles = StyleSheet.create({});
