@@ -24,6 +24,7 @@ describe("settings integration contracts", () => {
         maximumDuration: 180,
         defaultDuration: 180,
         maximumChannels: 0,
+        dataSaver: true,
       }),
     );
 
@@ -35,6 +36,7 @@ describe("settings integration contracts", () => {
       videosPerChannel: 15,
       maximumDuration: 180,
       defaultDuration: 180,
+      dataSaver: true,
     });
     expect(restarted).toEqual(loaded);
   });

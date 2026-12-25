@@ -1,46 +1,52 @@
 import { View, StyleSheet, FlatList, Text } from "react-native";
-import YoutubePlayer from "react-native-youtube-iframe";
-import { useLocalSearchParams } from "expo-router";
-import * as ScreenOrientation from "expo-screen-orientation";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useNetworkState, getNetworkStateAsync } from "expo-network";
 import PageView from "../src/components/PageView";
 import NetworkError from "../src/components/NetworkError";
 import type { Video } from "../src/services/ytService";
-import VideoDetailsCard from "../src/components/VideoDetailsCard";
+import VideoDetails from "../src/components/VideoDetails";
 import { loadFeed } from "../src/storage/feed";
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { useFocusEffect } from "expo-router";
 import ThumbnailCard from "../src/components/ThumbnailCard";
+import { interfaceText } from "../src/typography";
 import { useTheme } from "../src/settings/context";
+import { usePlayback } from "../src/player/PlaybackProvider";
+import { usePortraitVideoHeight } from "../src/player/PlayerLayout";
 
 export default function Player() {
-  // useKeepAwake();
   const theme = useTheme();
+  const { openVideo, scheduleMinimize } = usePlayback();
+  const portraitVideoHeight = usePortraitVideoHeight();
 
   const { video } = useLocalSearchParams();
-  let parsedVideo: Video;
-  try {
-    parsedVideo = JSON.parse(video as string);
-  } catch (err) {
-    throw new Error("failed to parse video, malformed string");
-  }
+  const parsedVideo = useMemo<Video>(() => {
+    try {
+      return JSON.parse(video as string);
+    } catch {
+      throw new Error("failed to parse video, malformed string");
+    }
+  }, [video]);
+
+  useFocusEffect(
+    useCallback(() => {
+      openVideo(parsedVideo);
+      return () => {
+        scheduleMinimize();
+      };
+    }, [openVideo, parsedVideo, scheduleMinimize]),
+  );
 
   const [videos, setVideos] = useState<Video[]>([]);
-
-  const [error, setError] = useState("");
-
   const [isOffline, setIsOffline] = useState(false);
 
-  //network handler
-  const [playerKey, setPlayerKey] = useState(0);
   const networkState = useNetworkState();
   useEffect(() => {
     setIsOffline(networkState.isInternetReachable === false);
   }, [networkState.isInternetReachable]);
 
   async function retryConnection() {
-    setError("");
-    setPlayerKey((prev) => prev + 1);
+    const state = await getNetworkStateAsync();
+    setIsOffline(state.isInternetReachable === false);
   }
 
   useFocusEffect(
@@ -51,67 +57,44 @@ export default function Player() {
         if (state.isInternetReachable === false) return;
 
         const cachedVideos = await loadFeed();
-        // console.log(cachedVideos);
         if (cachedVideos) setVideos(cachedVideos.videos);
       }
       fetchCachedVideos();
     }, []),
   );
 
-  //filter videos from same channel
+  // Filter videos from the same channel.
   const filteredVideos = useMemo(() => {
-    const vidList = videos.filter((video) => {
+    return videos.filter((candidate) => {
       const channelMatch =
-        video.channelId === parsedVideo.channelId &&
-        video.id !== parsedVideo.id;
+        candidate.channelId === parsedVideo.channelId &&
+        candidate.id !== parsedVideo.id;
       return channelMatch;
     });
-    // console.log(vidList);
-    return vidList;
   }, [parsedVideo.channelId, videos, parsedVideo.id]);
 
-  //show filtered videos from that channel
   const renderVideoItem = useCallback(({ item }: { item: Video }) => {
-    // console.log(item.channelTitle);
-    return <ThumbnailCard video={item} />;
+    return (
+      <View style={styles.relatedCard}>
+        <ThumbnailCard video={item} flush />
+      </View>
+    );
   }, []);
 
   if (isOffline) {
-    return <NetworkError retry={retryConnection} error={error} />;
+    return <NetworkError retry={retryConnection} error="" />;
   }
 
   return (
     <PageView>
-      <YoutubePlayer
-        key={playerKey}
-        height={270}
-        play={false}
-        videoId={parsedVideo.id}
-        forceAndroidAutoplay={false}
-        initialPlayerParams={{
-          autoplay: false,
-          controls: true,
-        }}
-        onFullScreenChange={async (isFullscreen: boolean) => {
-          try {
-            if (isFullscreen) {
-              await ScreenOrientation.lockAsync(
-                ScreenOrientation.OrientationLock.LANDSCAPE,
-              );
-            } else {
-              await ScreenOrientation.lockAsync(
-                ScreenOrientation.OrientationLock.PORTRAIT_UP,
-              );
-            }
-          } catch (err) {
-            console.log("Problems with screen orientation: ", err);
-          }
-        }}
-        onError={(error: string) => {
-          console.log("YouTube player error:", error);
+      <View
+        style={{
+          width: "100%",
+          height: portraitVideoHeight,
+          backgroundColor: "#000",
         }}
       />
-      <VideoDetailsCard video={parsedVideo} />
+      <VideoDetails video={parsedVideo} />
       <View style={{ flex: 1 }}>
         <FlatList
           data={filteredVideos}
@@ -130,11 +113,16 @@ export default function Player() {
     </PageView>
   );
 }
+
 const styles = StyleSheet.create({
   label: {
-    fontSize: 18,
-    fontWeight: "500",
-    marginVertical: 8,
+    ...interfaceText.label,
+    textTransform: "none",
+    paddingVertical: 12,
     marginHorizontal: 20,
+  },
+  relatedCard: {
+    marginHorizontal: 20,
+    marginBottom: 20,
   },
 });

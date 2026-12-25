@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../settings/context";
 
 type Props = {
@@ -16,6 +17,7 @@ export default function AddChannelInput({
   const theme = useTheme();
 
   const [input, setInput] = useState("");
+  const [focused, setFocused] = useState(false);
 
   function handleAdd() {
     const trimmed = input.trim();
@@ -40,27 +42,35 @@ export default function AddChannelInput({
     <View style={styles.container}>
       <Text style={[styles.label, { color: theme.text }]}>Add Channel</Text>
 
+      <View style={styles.inputRow}>
       <TextInput
         placeholder="@ChannelHandle"
-        placeholderTextColor="#888"
+        placeholderTextColor={theme.textMuted}
+        selectionColor={theme.accent}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         value={input}
         onChangeText={setInput}
+        onSubmitEditing={handleAdd}
         style={[
           styles.input,
           {
             backgroundColor: theme.inputBackground,
-            borderColor: theme.tabIconDefault,
+            borderColor: focused ? theme.accent : theme.border,
             color: theme.text,
           },
         ]}
       />
-      {error ? <Text style={{ color: theme.tint }}>{error}</Text> : null}
       <Pressable
-        style={[styles.button, { backgroundColor: theme.tabBar }]}
+        accessibilityRole="button"
+        accessibilityLabel="Add channel"
+        style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.surfaceMuted : theme.tabBar, borderColor: theme.border }]}
         onPress={handleAdd}
       >
-        <Text style={[styles.buttonText, { color: theme.text }]}>Add</Text>
+        <Ionicons name="add" size={24} color={theme.text} />
       </Pressable>
+      </View>
+      {error ? <Text style={{ color: theme.error }}>{error}</Text> : null}
     </View>
   );
 }
@@ -72,33 +82,30 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    marginBottom: 12,
     fontSize: 28,
-    fontWeight: "700"
+    fontWeight: "700",
+    marginBottom: 12,
+  },
+
+  inputRow: {
+    flexDirection: "row",
+    gap: 8,
   },
 
   input: {
-    borderRadius: 14,
+    flex: 1,
+    borderRadius: 0,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    borderWidth: 2,
+    borderWidth: 1,
   },
 
   button: {
-    marginTop: 12,
-    borderRadius: 14,
-    paddingVertical: 14,
+    borderWidth: 1,
+    borderRadius: 0,
+    paddingHorizontal: 14,
+    justifyContent: "center",
     alignItems: "center",
-  },
-
-  buttonText: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  errorText: {
-    color: "red",
-    fontSize: 16,
   },
 });

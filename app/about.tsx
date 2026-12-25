@@ -10,6 +10,7 @@ import {
 import Constants from "expo-constants";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import PageView from "../src/components/PageView";
+import { interfaceText } from "../src/typography";
 import { useTheme } from "../src/settings/context";
 
 const REPO_URL = "https://github.com/crazysamurai/loom";
@@ -117,10 +118,10 @@ export default function About() {
 const styles = StyleSheet.create({
   content: { padding: 24, paddingBottom: 100 },
   header: { alignItems: "center", marginBottom: 8 },
-  logo: { width: 96, height: 96, borderRadius: 48, marginBottom: 16 },
+  logo: { width: 96, height: 96, borderRadius: 0, marginBottom: 16 },
   appName: { fontSize: 28, fontWeight: "700" },
   version: { fontSize: 14, marginTop: 4 },
-  section: { fontSize: 18, fontWeight: "600", marginTop: 16 },
+  section: { ...interfaceText.label, marginTop: 20 },
   body: { fontSize: 15, lineHeight: 23, marginTop: 10 },
   list: { marginTop: 2 },
   listItem: { fontSize: 15, lineHeight: 23, marginTop: 8, paddingLeft: 4 },

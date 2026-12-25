@@ -14,9 +14,12 @@ export type Video = {
   publishedAt: string;
   publishedAtFormatted: string;
   channelTitle: string;
+  channelHandle?: string;
   duration: string;
   formattedDuration: string;
   durationSeconds: number;
+  likeCount?: string;
+  viewCount?: string;
 };
 
 export async function fetchChannelByhandle(handle: string) {
@@ -69,9 +72,9 @@ export async function fetchUploads(channel: Channel, videosPerChannel = 10) {
   const idString = videoList
     .map((video: any) => video.snippet.resourceId.videoId)
     .join(",");
-  let durationsById;
+  let detailsById;
   try {
-    durationsById = await fetchVideoDurations(idString);
+    detailsById = await fetchVideoDetails(idString);
   } catch (err) {
     throw new Error(`Failed to fetch uploads: ` + err);
   }
@@ -88,21 +91,24 @@ export async function fetchUploads(channel: Channel, videosPerChannel = 10) {
     publishedAt: video.snippet.publishedAt,
     publishedAtFormatted: formatUploadDate(video.snippet.publishedAt),
     channelTitle: video.snippet.channelTitle,
-    duration: durationsById[video.snippet.resourceId.videoId] ?? "",
+    channelHandle: channel.handle,
+    duration: detailsById[video.snippet.resourceId.videoId]?.duration ?? "",
+    likeCount: detailsById[video.snippet.resourceId.videoId]?.likeCount,
+    viewCount: detailsById[video.snippet.resourceId.videoId]?.viewCount,
     formattedDuration: formatDuration(
-      durationsById[video.snippet.resourceId.videoId],
+      detailsById[video.snippet.resourceId.videoId]?.duration,
     ),
     durationSeconds: getDurationSeconds(
-      durationsById[video.snippet.resourceId.videoId],
+      detailsById[video.snippet.resourceId.videoId]?.duration,
     ),
   }));
   return videos;
 }
 
-export async function fetchVideoDurations(idString: string) {
+async function fetchVideoDetails(idString: string) {
   const url =
     `https://www.googleapis.com/youtube/v3/videos` +
-    `?part=contentDetails,snippet` +
+    `?part=contentDetails,statistics` +
     `&id=${idString}` +
     `&key=${API_KEY}`;
   let response;
@@ -117,29 +123,20 @@ export async function fetchVideoDurations(idString: string) {
   }
   const videoList = data.items;
 
-  const durationByIdArray = videoList.map((video: any) => [
+  return Object.fromEntries(videoList.map((video: any) => [
     video.id,
-    video.contentDetails?.duration ?? "",
-  ]);
-  // creates an array of pairs:
-  // [
-  //   ["abc123", "PT4M12S"],
-  //   ["xyz789", "PT1H2M5S"],
-  //   ["def456", ""]
-  // ]
-
-  const durationByIdObj: Record<string, string> =
-    Object.fromEntries(durationByIdArray);
-  // converts those pairs into an object:
-  // {
-  //   abc123: "PT4M12S",
-  //   xyz789: "PT1H2M5S",
-  //   def456: ""
-  // }
-
-  return durationByIdObj;
+    {
+      duration: video.contentDetails?.duration ?? "",
+      likeCount: video.statistics?.likeCount as string | undefined,
+      viewCount: video.statistics?.viewCount as string | undefined,
+    },
+  ])) as Record<string, { duration: string; likeCount?: string; viewCount?: string }>;
 }
 
+export async function fetchVideoDurations(idString: string) {
+  const details = await fetchVideoDetails(idString);
+  return Object.fromEntries(Object.entries(details).map(([id, value]) => [id, value.duration]));
+}
 export async function fetchVideoStats(id: string) {
   const url =
     `https://www.googleapis.com/youtube/v3/videos` +

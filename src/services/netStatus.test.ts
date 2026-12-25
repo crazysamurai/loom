@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-native", () => ({
+  Platform: {
+    select: (options: { default: string }) => options.default,
+  },
   Pressable: () => null,
   ScrollView: () => null,
   StyleSheet: { create: (styles: Record<string, unknown>) => styles },
