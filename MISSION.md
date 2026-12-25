@@ -16,4 +16,4 @@ Learn React Native + Expo deeply and level up as a software engineer, by buildin
 ## Out of scope
 - Native Android/Kotlin development (the `android/` folder is Expo-generated shell).
 - YouTube API internals beyond what Loom needs.
-- iOS shipping (Android-first, though the app stays iOS-compatible).
+- Support, testing, or shipping for iOS, web, or any operating system other than Android. React Native and Expo are used to build the Android application.

@@ -8,7 +8,9 @@
   Follow creators, not algorithms.
 </p>
 
-A lightweight YouTube subscription feed built with React Native and Expo.
+A lightweight Android-only YouTube subscription feed built with React Native and Expo.
+
+**Platform support:** Loom is an Android application. iOS, web, and other operating systems are not supported targets.
 
 Loom helps users follow their favorite YouTube channels without the distractions of the standard YouTube homepage. Instead of algorithmic recommendations, Shorts, trending videos, and endless scrolling, Loom creates a clean chronological feed from channels you choose.
 
@@ -62,7 +64,7 @@ This project also serves as a learning experience for React Native, Expo, API in
 - Node.js
 - npm
 - Expo CLI
-- Android Studio or a physical Android device
+- An Android emulator through Android Studio or a physical Android device
 - YouTube Data API v3 Key
 
 ### Installation
@@ -85,23 +87,19 @@ Create a YouTube Data API key and configure it in the project.
 Start the development server:
 
 ```bash
-npx expo start
+npx expo start --android
 ```
 
-You can run the app on your device using expo go.
+Run Loom on an Android emulator or physical Android device. You can use Expo Go on Android for development.
 
 For more info on creating and running builds I recommend you refer to [Expo docs](https://docs.expo.dev/)
-
-```bash
-
-```
 
 ---
 
 ## Usage
 
-**You can download the apk for android build from the [releases](https://github.com/crazysamurai/loom/releases).**
-**The app was tested on devices with android 13 and above+**
+**Download the Android APK from the [releases](https://github.com/crazysamurai/loom/releases).**
+**The app has been tested on Android 13 and later.**
 
 ### Add Channels
 
@@ -127,7 +125,7 @@ Pull down on the feed to fetch the latest uploads. The feed refreshes every 15 m
 
 ## Contributing
 
-Contributions are welcome.
+Contributions are welcome. Keep changes focused on Android and verify platform-specific behavior on Android. Support for iOS, web, and other operating systems is outside the project scope.
 
 ### Getting Started
 

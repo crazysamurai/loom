@@ -1,11 +1,13 @@
 # React Native / Expo Learning Resources
 
+Loom targets Android only. Cross-platform documentation is useful for understanding React Native APIs, but implementation and verification should focus on Android.
+
 ## Knowledge
 
 - [Share — React Native](https://reactnative.dev/docs/share)
   The core API for this feature: `Share.share()`, the content object, platform differences. Use for: anything to do with the share sheet.
 - [Platform — React Native](https://reactnative.dev/docs/platform)
-  `Platform.OS`, `Platform.select()`. Use for: the web-hiding behaviour and any platform branching.
+  `Platform.OS`, `Platform.select()`. Use for: understanding platform checks in the existing code.
 - [Mocking — Vitest](https://vitest.dev/guide/mocking)
   Cheat sheet and index of every mocking technique. Use for: picking the right `vi.mock`/`vi.spyOn` shape.
 - [Mocking Modules — Vitest](https://vitest.dev/guide/mocking/modules)
