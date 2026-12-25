@@ -47,7 +47,8 @@ function ThumbnailCard({ video, flush = false }: Props) {
           <View style={[styles.metadata]}>
             <Text
               style={[styles.profileName, { color: theme.text }]}
-              numberOfLines={2}
+              numberOfLines={1}
+              ellipsizeMode="tail"
             >
               {video.title}
             </Text>

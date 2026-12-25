@@ -7,8 +7,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Animated, Image, StyleSheet } from "react-native";
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet } from "react-native";
 import { useTheme } from "../settings/context";
+import PixelAssembleLogo from "./PixelAssembleLogo";
+import PixelSortLogo from "./PixelSortLogo";
+
+// Choose "sort" or "assemble".
+const SPLASH_ANIMATION: "sort" | "assemble" = "assemble";
+const splashAnimations = {
+  sort: { Logo: PixelSortLogo, easing: Easing.bezier(0.42, 0, 0.22, 1) },
+  assemble: { Logo: PixelAssembleLogo, easing: Easing.linear },
+};
+const { Logo, easing } = splashAnimations[SPLASH_ANIMATION];
 
 type BootValue = {
   finishBoot: () => void;
@@ -37,20 +47,53 @@ export function useBoot() {
 function ThemedSplash({ booted }: { booted: boolean }) {
   const theme = useTheme();
   const opacity = useRef(new Animated.Value(1)).current;
+  const progress = useRef(new Animated.Value(0)).current;
+  const [animationDone, setAnimationDone] = useState(false);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    if (!booted) return;
+    let active = true;
+    let animation: Animated.CompositeAnimation | undefined;
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (reduced) => {
+        if (!active) return;
+        if (reduced) {
+          setAnimationDone(true);
+          return;
+        }
+        animation = Animated.timing(progress, {
+          toValue: 1,
+          delay: 180,
+          duration: 1050,
+          easing,
+          useNativeDriver: Platform.OS !== "web",
+          isInteraction: false,
+        });
+        animation.start(({ finished }) => {
+          if (active && finished) setAnimationDone(true);
+        });
+      },
+      () => { if (active) setAnimationDone(true); },
+    );
+    return () => {
+      active = false;
+      animation?.stop();
+    };
+  }, [progress]);
+
+  useEffect(() => {
+    if (!booted || !animationDone) return;
     const animation = Animated.timing(opacity, {
       toValue: 0,
       duration: 350,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
+      isInteraction: false,
     });
     animation.start(({ finished }) => {
       if (finished) setVisible(false);
     });
     return () => animation.stop();
-  }, [booted, opacity]);
+  }, [booted, animationDone, opacity]);
 
   if (!visible) return null;
 
@@ -58,18 +101,10 @@ function ThemedSplash({ booted }: { booted: boolean }) {
     <Animated.View
       style={[
         StyleSheet.absoluteFillObject,
-        { backgroundColor: theme.background, opacity },
+        { backgroundColor: theme.background, opacity, alignItems: "center", justifyContent: "center" },
       ]}
     >
-      <Image
-        source={require("../../assets/loom-splash.png")}
-        style={styles.logo}
-        resizeMode="contain"
-      />
+      <Logo progress={progress} />
     </Animated.View>
   );
 }
-
-const styles = StyleSheet.create({
-  logo: { width: 240, height: 240, alignSelf: "center", marginTop: "30%" },
-});
