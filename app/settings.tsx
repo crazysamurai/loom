@@ -1,3 +1,4 @@
+import { glassColor } from "../src/glassColor";
 import { useCallback, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, Link } from "expo-router";
@@ -195,7 +196,7 @@ export default function Settings() {
         <Link href="/about" asChild>
           <Pressable>
             <Text style={[styles.link, { color: theme.title }]}>
-              About Loom
+              About PXLS
             </Text>
           </Pressable>
         </Link>
@@ -223,7 +224,7 @@ function Choice({
       style={({ pressed }) => [
         styles.choice,
         {
-          backgroundColor: pressed || selected ? theme.surfaceMuted : theme.surface,
+          backgroundColor: glassColor(pressed || selected ? theme.surfaceMuted : theme.surface),
           borderColor: selected ? theme.accent : theme.border,
         },
       ]}

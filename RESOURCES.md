@@ -1,6 +1,6 @@
 # React Native / Expo Learning Resources
 
-Loom targets Android only. Cross-platform documentation is useful for understanding React Native APIs, but implementation and verification should focus on Android.
+PXLS targets Android only. Cross-platform documentation is useful for understanding React Native APIs, but implementation and verification should focus on Android.
 
 ## Knowledge
 

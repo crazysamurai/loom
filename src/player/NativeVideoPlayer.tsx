@@ -1362,7 +1362,7 @@ export default function NativeVideoPlayer() {
                     <Text style={styles.errorText}>
                       YouTube thinks this request might be coming from a bot, so
                       it wants you to sign in before playing. This is a YouTube
-                      restriction, not a problem with Loom.
+                      restriction, not a problem with PXLS.
                     </Text>
                     <View style={styles.errorTips}>
                       <Text style={styles.errorTipsTitle}>

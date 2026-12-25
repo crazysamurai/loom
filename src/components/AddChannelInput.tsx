@@ -1,3 +1,4 @@
+import { glassColor } from "../glassColor";
 import { useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,7 +56,7 @@ export default function AddChannelInput({
         style={[
           styles.input,
           {
-            backgroundColor: theme.inputBackground,
+            backgroundColor: glassColor(theme.inputBackground),
             borderColor: focused ? theme.accent : theme.border,
             color: theme.text,
           },
@@ -64,7 +65,7 @@ export default function AddChannelInput({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Add channel"
-        style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.surfaceMuted : theme.tabBar, borderColor: theme.border }]}
+        style={({ pressed }) => [styles.button, { backgroundColor: glassColor(pressed ? theme.surfaceMuted : theme.tabBar), borderColor: theme.border }]}
         onPress={handleAdd}
       >
         <Ionicons name="add" size={24} color={theme.text} />

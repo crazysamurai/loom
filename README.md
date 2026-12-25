@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/loom-logo.png" alt="Loom Logo" width="180">
+  <img src="assets/pxls-logo.png" alt="PXLS Logo" width="180">
 </p>
 
-<h1 align="center">Loom</h1>
+<h1 align="center">PXLS</h1>
 
 <p align="center">
   Follow creators, not algorithms.
@@ -10,15 +10,15 @@
 
 A lightweight Android-only YouTube subscription feed built with React Native and Expo.
 
-**Platform support:** Loom is an Android application. iOS, web, and other operating systems are not supported targets.
+**Platform support:** PXLS is an Android application. iOS, web, and other operating systems are not supported targets.
 
-Loom helps users follow their favorite YouTube channels without the distractions of the standard YouTube homepage. Instead of algorithmic recommendations, Shorts, trending videos, and endless scrolling, Loom creates a clean chronological feed from channels you choose.
+PXLS helps users follow their favorite YouTube channels without the distractions of the standard YouTube homepage. Instead of algorithmic recommendations, Shorts, trending videos, and endless scrolling, PXLS creates a clean chronological feed from channels you choose.
 
 ---
 
 ## Description
 
-Loom aggregates recent videos from the channels you choose into a single feed and provides filtering tools to help you find the content you actually want to watch.
+PXLS aggregates recent videos from the channels you choose into a single feed and provides filtering tools to help you find the content you actually want to watch.
 
 ### Features
 
@@ -90,7 +90,7 @@ Start the development server:
 npx expo start --android
 ```
 
-Run Loom on an Android emulator or physical Android device. You can use Expo Go on Android for development.
+Run PXLS on an Android emulator or physical Android device. You can use Expo Go on Android for development.
 
 For more info on creating and running builds I recommend you refer to [Expo docs](https://docs.expo.dev/)
 

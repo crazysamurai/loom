@@ -1,3 +1,4 @@
+import { glassColor } from "../glassColor";
 import { useRef } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { ChannelFeed } from "../feed/group";
@@ -54,7 +55,7 @@ export default function ChannelFeedSection({ group, offsets }: Props) {
           accessibilityRole="button"
           accessibilityState={{ disabled: true }}
           disabled
-          style={[styles.viewAll, { backgroundColor: theme.surfaceMuted, borderColor: theme.border }]}
+          style={[styles.viewAll, { backgroundColor: glassColor(theme.surfaceMuted), borderColor: theme.border }]}
         >
           <Text style={[interfaceText.label, { color: theme.textMuted }]}>View all</Text>
         </Pressable>

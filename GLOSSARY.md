@@ -1,15 +1,15 @@
-# Loom Glossary
+# PXLS Glossary
 
 Terms earned through learning, not dictionary entries — a term enters only once it's genuinely understood.
 
 ## Terms
 
 **Share sheet**:
-The device's native chooser that lets a user hand text to any app that accepts it — messaging, notes, email, or another app. Loom never builds the list of targets; the OS does.
+The device's native chooser that lets a user hand text to any app that accepts it — messaging, notes, email, or another app. PXLS never builds the list of targets; the OS does.
 _Avoid_: share dialog, share menu
 
 **Share payload**:
-The exact text handed to the share sheet. In Loom this is the video's watch link and nothing else.
+The exact text handed to the share sheet. In PXLS this is the video's watch link and nothing else.
 _Avoid_: message, share content
 
 **Watch link**:

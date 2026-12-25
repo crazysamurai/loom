@@ -4,6 +4,7 @@ import FeedFilters from "./FeedFilters";
 import CustomSlider from "./CustomSlider";
 import ChannelFilter from "./ChannelFilter";
 
+vi.mock("expo-blur", () => ({ BlurView: "BlurView" }));
 vi.mock("react-native", () => ({
   Pressable: "Pressable",
   Image: "Image",
@@ -37,7 +38,7 @@ function elements(node: ReactNode): ReactElement<Record<string, any>>[] {
 }
 
 describe("FeedFilters", () => {
-  it("links the Loom logo to the About page", () => {
+  it("links the PXLS logo to the About page", () => {
     const header = elements(FeedFilters({
       open: false,
       onToggle: vi.fn(),
@@ -47,7 +48,7 @@ describe("FeedFilters", () => {
       selectedChannelId: null,
       setSelectedChannelId: vi.fn(),
     }));
-    const logo = header.find((element) => element.props.accessibilityLabel === "About Loom")!;
+    const logo = header.find((element) => element.props.accessibilityLabel === "About PXLS")!;
     logo.props.onPress();
     expect(push).toHaveBeenCalledWith("/about");
   });

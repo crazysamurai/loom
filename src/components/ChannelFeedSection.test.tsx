@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   press: vi.fn(),
 }));
 
+vi.mock("expo-blur", () => ({ BlurView: "BlurView" }));
 vi.mock("react-native", async () => {
   const { createElement } = await import("react");
   const node = (tag: string) => ({ children }: { children?: React.ReactNode }) => createElement(tag, null, children);
@@ -36,6 +37,7 @@ vi.mock("react-native", async () => {
 vi.mock("expo-router", () => ({ router: { push: mocks.push } }));
 vi.mock("@expo/vector-icons/MaterialIcons", () => ({ default: () => null }));
 vi.mock("../settings/context", () => ({
+  useThemePreference: () => "light",
   useTheme: () => ({ text: "text", textMuted: "muted", surface: "surface", surfaceMuted: "mutedSurface", border: "border" }),
 }));
 

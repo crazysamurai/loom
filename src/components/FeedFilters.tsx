@@ -1,3 +1,5 @@
+import GlassBackground from "./GlassBackground";
+import { glassColor } from "../glassColor";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useRouter } from "expo-router";
@@ -6,7 +8,7 @@ import { useTheme } from "../settings/context";
 import { interfaceText } from "../typography";
 import CustomSlider from "./CustomSlider";
 import ChannelFilter from "./ChannelFilter";
-import loomLogo from "../../assets/loom-logo.png";
+import pxlsLogo from "../../assets/pxls-logo.png";
 
 type Props = {
   open: boolean;
@@ -35,12 +37,12 @@ export default function FeedFilters({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="About Loom"
+          accessibilityLabel="About PXLS"
           onPress={() => router.push("/about")}
           style={styles.logoButton}
         >
           <Image
-            source={loomLogo}
+            source={pxlsLogo}
             style={styles.logo}
             resizeMode="contain"
             accessible={false}
@@ -55,7 +57,7 @@ export default function FeedFilters({
             styles.button,
             {
               borderColor: theme.border,
-              backgroundColor: pressed ? theme.surfaceMuted : theme.surface,
+              backgroundColor: glassColor(pressed ? theme.surfaceMuted : theme.surface),
             },
           ]}
         >
@@ -72,9 +74,10 @@ export default function FeedFilters({
         <View
           style={[
             styles.filterCard,
-            { borderColor: theme.border, backgroundColor: theme.surface },
+            { borderColor: theme.border },
           ]}
         >
+          <GlassBackground />
           <CustomSlider maxDuration={maxDuration} setMaxDuration={setMaxDuration} />
           <ChannelFilter
             channels={channels}

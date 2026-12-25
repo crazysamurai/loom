@@ -26,7 +26,7 @@ export default function StartupScreen({
         Couldn’t load settings
       </Text>
       <Text style={[styles.message, { color: colors.textMuted }]}>
-        Loom couldn’t access your saved preferences. Please try again.
+        PXLS couldn’t access your saved preferences. Please try again.
       </Text>
       <Pressable
         accessibilityRole="button"

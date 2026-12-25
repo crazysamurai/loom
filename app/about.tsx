@@ -17,7 +17,7 @@ const REPO_URL = "https://github.com/crazysamurai/loom";
 
 export default function About() {
   const theme = useTheme();
-  const appName = Constants.expoConfig?.name ?? "Loom";
+  const appName = Constants.expoConfig?.name ?? "PXLS";
   const appVersion = Constants.expoConfig?.version;
 
   function openRepository() {
@@ -29,8 +29,8 @@ export default function About() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Image
-            source={require("../assets/loom-logo.png")}
-            style={[styles.logo, { backgroundColor: theme.surface }]}
+            source={require("../assets/pxls-logo.png")}
+            style={styles.logo}
             resizeMode="contain"
           />
           <Text style={[styles.appName, { color: theme.title }]}>
@@ -82,19 +82,19 @@ export default function About() {
         </Text>
 
         <Text style={[styles.section, { color: theme.title }]}>
-          What Loom does?
+          What PXLS does?
         </Text>
         <Text style={[styles.body, { color: theme.text }]}>
           The home tab in YouTube doesn't really show videos from my
           subscriptions, except for a few of them. Now you'll say I should just
           open the Channels tab if I want to see subscriptions — but here's the
           thing: I have over 150 subscribed channels, so good luck finding the
-          videos I want to watch. This is the problem that Loom is trying to
+          videos I want to watch. This is the problem that PXLS is trying to
           solve.
         </Text>
         <Text style={[styles.body, { color: theme.text }]}>
           I've noticed that I only watch around 5–6 channels regularly, and I
-          don't really care about the trending stuff. So that's what Loom does:
+          don't really care about the trending stuff. So that's what PXLS does:
           it lets you add the channels you watch frequently, fetches the recent
           videos from those channels, and filters through the feed so you can
           watch what you actually want.

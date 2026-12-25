@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View, Image, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../settings/context";
+import GlassBackground from "./GlassBackground";
+import { glassColor } from "../glassColor";
 import { interfaceText } from "../typography";
 
 type Props = {
@@ -15,7 +17,8 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
   const theme = useTheme();
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <View style={[styles.card, { borderColor: theme.border }]}>
+      <GlassBackground />
       <View style={{ marginHorizontal: 10 }}>
         <Image
           source={{
@@ -46,6 +49,7 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
           style={{
             borderWidth: 1,
             borderColor: theme.border,
+            backgroundColor: glassColor(theme.surfaceMuted),
             borderRadius: 0,
             height: 38,
             width: 38,
@@ -63,6 +67,7 @@ export default function ChannelCard({ name, handle, subscribers, image, onRemove
 
 const styles = StyleSheet.create({
   card: {
+    overflow: "hidden",
     flexDirection: "row",
     borderWidth: 1,
     borderRadius: 0,

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Loom",
+    "name": "PXLS",
     "scheme": "loomapp",
     "slug": "loom",
     "version": "0.1.1-alpha",
     "orientation": "portrait",
-    "icon": "./assets/loom-logo.png",
+    "icon": "./assets/pxls-app-icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -22,7 +22,7 @@
     "android": {
       "versionCode": 2,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/loom-logo.png",
+        "foregroundImage": "./assets/pxls-icon-foreground.png",
         "backgroundColor": "#FCF9EA"
       },
       "edgeToEdgeEnabled": true,

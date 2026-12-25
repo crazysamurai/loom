@@ -1,3 +1,4 @@
+import { glassColor } from "../glassColor";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import PageView from "./PageView";
 import { useTheme } from "../settings/context";
@@ -29,7 +30,7 @@ export default function NetworkError({ retry, error }: Params) {
         <Text style={{ color: theme.text }}>Looks like you're offline</Text>
 
         <Pressable
-          style={({ pressed }) => [styles.button, { backgroundColor: pressed ? theme.surfaceMuted : theme.tabBar, borderColor: theme.border }]}
+          style={({ pressed }) => [styles.button, { backgroundColor: glassColor(pressed ? theme.surfaceMuted : theme.tabBar), borderColor: theme.border }]}
           onPress={retry}
         >
           <Text style={[styles.buttonText, { color: theme.text }]}>

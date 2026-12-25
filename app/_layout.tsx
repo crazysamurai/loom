@@ -19,6 +19,8 @@ import {
 } from "../src/player/PlayerChrome";
 import { PlaybackProvider } from "../src/player/PlaybackProvider";
 import NativeVideoPlayer from "../src/player/NativeVideoPlayer";
+import GlassBackground from "../src/components/GlassBackground";
+import { glassColor } from "../src/glassColor";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -51,11 +53,15 @@ function TabNavigator() {
   }, []);
 
   const tabBarStyle = {
+    position: "absolute" as const,
+    left: 0,
+    right: 0,
+    bottom: 0,
     height: 58,
     borderRadius: 0,
     borderTopWidth: 1,
     borderColor: theme.border,
-    backgroundColor: theme.tabBar,
+    backgroundColor: "transparent",
     elevation: 0,
     shadowOpacity: 0,
   };
@@ -78,8 +84,9 @@ function TabNavigator() {
           screenOptions={{
             headerShown: false,
             tabBarStyle,
+            tabBarBackground: () => <GlassBackground />,
             tabBarItemStyle: { borderRadius: 0 },
-            tabBarActiveBackgroundColor: theme.surfaceMuted,
+            tabBarActiveBackgroundColor: glassColor(theme.surfaceMuted),
             tabBarActiveTintColor: theme.tabIconSelected,
 
             tabBarInactiveTintColor: theme.tabIconDefault,
@@ -127,7 +134,12 @@ function TabNavigator() {
             name="player"
             options={{
               href: null,
-              tabBarStyle: fullscreen ? { display: "none" } : tabBarStyle,
+              tabBarStyle: fullscreen ? { display: "none" } : {
+                ...tabBarStyle,
+                position: "relative",
+                backgroundColor: theme.tabBar,
+              },
+              tabBarBackground: () => null,
             }}
           />
           <Tabs.Screen name="about" options={{ href: null }} />

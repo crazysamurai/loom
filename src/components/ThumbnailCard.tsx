@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View, Image } from "react-native";
+import GlassBackground from "./GlassBackground";
 import type { Video } from "../services/ytService";
 import { router } from "expo-router";
 import { useTheme } from "../settings/context";
@@ -29,7 +30,7 @@ function ThumbnailCard({ video, flush = false }: Props) {
     >
       <View
         style={[
-          { backgroundColor: theme.surface, borderColor: theme.border },
+          { borderColor: theme.border },
           styles.card,
           flush && styles.flush,
         ]}
@@ -44,6 +45,7 @@ function ThumbnailCard({ video, flush = false }: Props) {
           <Text style={styles.duration}>{video.formattedDuration}</Text>
         </View>
         <View style={[styles.about, { borderTopColor: theme.border }]}>
+          <GlassBackground />
           <View style={[styles.metadata]}>
             <Text
               style={[styles.profileName, { color: theme.text }]}

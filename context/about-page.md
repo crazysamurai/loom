@@ -1,7 +1,7 @@
 ## About page
 
 This is where we describe what the app is about and what we're trying to solve.
-The page should only be accessible from About Loom link on settings page.
+The page should only be accessible from About PXLS link on settings page.
 
 ## Things to include
 
@@ -37,8 +37,8 @@ on the app but showing me something that is trending will keep me on even longer
 i often found myself watching random stuff i don't care about which is a huge waste of time.
 The home tab in yt doesn't really show videos from my subscriptions except for a few of them.
 now you'll say i should go to subs tab if i want to see subscriptions but here's the thing i have over 150 subs so good luck
-finding the videos i wanna watch and this is the problem that i'm trying to solve with Loom.
-I've noticed that i only watch like 5-6 channels regularly and i don't really care about the trending stuff, so that's what loom does,
+finding the videos i wanna watch and this is the problem that i'm trying to solve with PXLS.
+I've noticed that i only watch like 5-6 channels regularly and i don't really care about the trending stuff, so that's what PXLS does,
 it lets you add the channels you watch frequently and fetch the recent videos from those channels and filter through the feed
 to watch what you actually want.
 
