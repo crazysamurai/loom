@@ -4,7 +4,7 @@ import { useNetworkState, getNetworkStateAsync } from "expo-network";
 import PageView from "../src/components/PageView";
 import NetworkError from "../src/components/NetworkError";
 import type { Video } from "../src/services/ytService";
-import VideoDetailsCard from "../src/components/VideoDetailsCard";
+import VideoDetails from "../src/components/VideoDetails";
 import { loadFeed } from "../src/storage/feed";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import ThumbnailCard from "../src/components/ThumbnailCard";
@@ -74,7 +74,11 @@ export default function Player() {
   }, [parsedVideo.channelId, videos, parsedVideo.id]);
 
   const renderVideoItem = useCallback(({ item }: { item: Video }) => {
-    return <ThumbnailCard video={item} />;
+    return (
+      <View style={styles.relatedCard}>
+        <ThumbnailCard video={item} flush />
+      </View>
+    );
   }, []);
 
   if (isOffline) {
@@ -90,7 +94,7 @@ export default function Player() {
           backgroundColor: "#000",
         }}
       />
-      <VideoDetailsCard video={parsedVideo} />
+      <VideoDetails video={parsedVideo} />
       <View style={{ flex: 1 }}>
         <FlatList
           data={filteredVideos}
@@ -113,7 +117,12 @@ export default function Player() {
 const styles = StyleSheet.create({
   label: {
     ...interfaceText.label,
-    marginVertical: 8,
+    textTransform: "none",
+    paddingVertical: 12,
     marginHorizontal: 20,
+  },
+  relatedCard: {
+    marginHorizontal: 20,
+    marginBottom: 20,
   },
 });

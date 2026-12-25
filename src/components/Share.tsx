@@ -9,6 +9,7 @@ export default function Share({ video }: { video: Video }) {
   return (
     <Pressable
       accessibilityRole="button"
+      hitSlop={8}
       style={({ pressed }) => [styles.button, { opacity: pressed ? 0.65 : 1 }]}
       onPress={async () => await shareHandler(video)}
     >
@@ -19,6 +20,6 @@ export default function Share({ video }: { video: Video }) {
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 },
+  button: { flexDirection: "row", alignItems: "center", gap: 4 },
   label: { fontSize: 14 },
 });

@@ -7,7 +7,7 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Share from "./Share";
 import { loadChannels } from "../storage/channels";
 
-export default function VideoDetailsCard({ video }: { video: Video }) {
+export default function VideoDetails({ video }: { video: Video }) {
   const theme = useTheme();
   const [stats, setStats] = useState<{ id: string; likeCount?: string; viewCount?: string } | null>(null);
   const [savedHandle, setSavedHandle] = useState<{ id: Video["channelId"]; handle: string } | null>(null);
@@ -39,23 +39,14 @@ export default function VideoDetailsCard({ video }: { video: Video }) {
   const handle = video.channelHandle ?? (savedHandle?.id === video.channelId ? savedHandle?.handle : undefined);
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+    <View>
+    <View style={styles.details}>
+      {video.avatar ? <Image source={{ uri: video.avatar }} style={styles.avatar} /> : null}
+      <View style={styles.content}>
       <Text style={[styles.title, { color: theme.text }]}>{video.title}</Text>
-
-      <View style={styles.channel}>
-        {video.avatar ? (
-          <Image source={{ uri: video.avatar }} style={styles.avatar} />
-        ) : null}
-        <View style={styles.channelText}>
-          <Text style={[styles.channelName, { color: theme.text }]} numberOfLines={2}>
-            {video.channelTitle}
-          </Text>
-          {handle ? <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>
-            @{handle.replace(/^@/, "")}
-          </Text> : null}
-        </View>
-      </View>
-
+      {handle ? <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>
+        @{handle.replace(/^@/, "")}
+      </Text> : null}
       <View style={styles.actions}>
         <View style={styles.item}>
           <MaterialIcons name="access-time-filled" size={16} color={theme.textMuted} />
@@ -71,25 +62,26 @@ export default function VideoDetailsCard({ video }: { video: Video }) {
         </View>
         <Share video={video} />
       </View>
+      </View>
+    </View>
+    <View style={[styles.separator, { backgroundColor: theme.border }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    borderRadius: 0,
-    marginHorizontal: 20,
-    marginVertical: 10,
-    padding: 12,
+  details: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     gap: 12,
   },
-  title: { fontSize: 20, fontWeight: "700" },
-  channel: { flexDirection: "row", alignItems: "center", gap: 12 },
-  avatar: { width: 44, height: 44, borderRadius: 0 },
-  channelName: { fontSize: 15, fontWeight: "500", flexShrink: 1 },
-  channelText: { flexShrink: 1, gap: 2 },
-  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
+  separator: { height: 1, marginHorizontal: 20 },
+  title: { fontSize: 16, fontWeight: "600" },
+  avatar: { width: 56, height: 56, borderRadius: 0 },
+  content: { flex: 1, gap: 6 },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 16 },
   item: { flexDirection: "row", alignItems: "center", gap: 4 },
   detail: { fontSize: 14 },
 });

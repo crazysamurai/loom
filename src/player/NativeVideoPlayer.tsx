@@ -1,9 +1,13 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { BlurView } from "expo-blur";
 import { useEvent } from "expo";
 import type { File } from "expo-file-system";
 import * as ScreenOrientation from "expo-screen-orientation";
-import { useVideoPlayer, VideoView, type VideoPlayer } from "expo-video";
+import {
+  useVideoPlayer,
+  VideoView,
+  type VideoMetadata,
+  type VideoPlayer,
+} from "expo-video";
 import {
   type ComponentProps,
   useCallback,
@@ -14,6 +18,7 @@ import {
 import {
   ActivityIndicator,
   BackHandler,
+  Image,
   Linking,
   Pressable,
   ScrollView,
@@ -25,7 +30,8 @@ import {
   type LayoutChangeEvent,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSettings } from "../settings/context";
+import { useSettings, useTheme } from "../settings/context";
+import { Colors } from "../colors";
 import { removeManifestFile, writeManifestFile } from "./files";
 import { isYouTubeBotCheckError } from "./errors";
 import { coverScale } from "./fit";
@@ -34,6 +40,8 @@ import { buildDashManifest } from "./manifest";
 import { usePlayerChrome } from "./PlayerChrome";
 import { usePlayback } from "./PlaybackProvider";
 import { usePortraitVideoHeight } from "./PlayerLayout";
+import { bufferedProgress, timeToProgress } from "./progress";
+import type { Video } from "../services/ytService";
 import type { FormatSelection, QualityOption } from "./types";
 import { extractStreams, type ExtractedStreams } from "./youtube";
 
@@ -48,13 +56,22 @@ const PINCH_ORIGINAL_SCALE = 0.85;
 
 type IconName = ComponentProps<typeof MaterialIcons>["name"];
 
-const MINI_WIDTH = 180;
+const MINI_WIDTH = 230;
 const MINI_HEIGHT = (MINI_WIDTH * 9) / 16;
 const TAB_BAR_HEIGHT = 58;
 const MINI_MARGIN = 12;
 
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+const notificationMetadata = (video: Video | null): VideoMetadata | undefined =>
+  video
+    ? {
+        title: video.title,
+        artist: video.channelTitle,
+        artwork: video.thumbnail,
+      }
+    : undefined;
 
 const touchDistance = (
   touches: GestureResponderEvent["nativeEvent"]["touches"],
@@ -116,12 +133,14 @@ function IconButton({
   onPress,
   disabled = false,
   active = false,
+  compact = false,
 }: {
   name: IconName;
   label: string;
   onPress: () => void;
   disabled?: boolean;
   active?: boolean;
+  compact?: boolean;
 }) {
   return (
     <Pressable
@@ -129,21 +148,22 @@ function IconButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled, selected: active }}
       disabled={disabled}
-      hitSlop={8}
+      hitSlop={compact ? 4 : 8}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.iconButton,
+        compact ? styles.iconButtonCompact : styles.iconButton,
         active && styles.iconButtonActive,
         disabled && styles.disabled,
         pressed && styles.pressed,
       ]}
     >
-      <MaterialIcons name={name} size={24} color="#fff" />
+      <MaterialIcons name={name} size={compact ? 18 : 24} color="#fff" />
     </Pressable>
   );
 }
 
 export default function NativeVideoPlayer() {
+  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const portraitVideoHeight = usePortraitVideoHeight();
   const { activeVideo, mode, minimizeAndLeave, expand, closeVideo } =
@@ -243,10 +263,11 @@ export default function NativeVideoPlayer() {
   const duration = streams?.media.durationSeconds ?? 0;
   const displayedTime =
     scrubbing && scrubTime !== null ? scrubTime : currentTime;
-  const progress =
-    duration > 0
-      ? Math.min(1, Math.max(0, displayedTime / duration))
-      : 0;
+  const progress = timeToProgress(displayedTime, duration);
+  const bufferedProgressValue = bufferedProgress(
+    timeEvent.bufferedPosition,
+    duration,
+  );
   const videoError =
     phase === "ready" && statusEvent.status === "error"
       ? statusEvent.error?.message ?? "Playback failed."
@@ -405,6 +426,7 @@ export default function NativeVideoPlayer() {
     let replacementAttempted = false;
     const resumeAt = player.currentTime;
     const wasPlaying = player.playing;
+    const metadata = notificationMetadata(activeVideo);
 
     try {
       const [videoUrl, audioUrl] = await Promise.all([
@@ -423,7 +445,11 @@ export default function NativeVideoPlayer() {
 
       if (wasPlaying) player.pause();
       replacementAttempted = true;
-      await player.replaceAsync({ uri: file.uri, contentType: "dash" });
+      await player.replaceAsync({
+        uri: file.uri,
+        contentType: "dash",
+        metadata,
+      });
       await waitForSourceLoad(player);
       if (!mountedRef.current || runIdRef.current !== runId) {
         filesRef.current.delete(file);
@@ -456,6 +482,7 @@ export default function NativeVideoPlayer() {
           await player.replaceAsync({
             uri: previousFile.uri,
             contentType: "dash",
+            metadata,
           });
           await waitForSourceLoad(player, 15_000);
           player.currentTime = resumeAt;
@@ -683,7 +710,12 @@ export default function NativeVideoPlayer() {
         file = writeManifestFile(manifest, videoId);
         filesRef.current.add(file);
 
-        await player.replaceAsync({ uri: file.uri, contentType: "dash" });
+        const metadata = notificationMetadata(activeVideo);
+        await player.replaceAsync({
+          uri: file.uri,
+          contentType: "dash",
+          metadata,
+        });
         await waitForSourceLoad(player);
         if (!isCurrent()) {
           filesRef.current.delete(file);
@@ -711,7 +743,7 @@ export default function NativeVideoPlayer() {
     return () => {
       cancelled = true;
     };
-  }, [attempt, bumpInteraction, player, videoId]);
+  }, [activeVideo, attempt, bumpInteraction, player, videoId]);
 
   useEffect(() => {
     const target = fullscreen
@@ -892,7 +924,15 @@ export default function NativeVideoPlayer() {
             ) : null}
 
             <View pointerEvents="box-none" style={styles.miniControls}>
+              <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                <Image
+                  source={require("../../assets/player-shadow.png")}
+                  resizeMode="stretch"
+                  style={[styles.shadowImage, styles.flippedShadow]}
+                />
+              </View>
               <IconButton
+                compact
                 name={playingEvent.isPlaying ? "pause" : "play-arrow"}
                 label={playingEvent.isPlaying ? "Pause" : "Play"}
                 onPress={togglePlayback}
@@ -900,6 +940,7 @@ export default function NativeVideoPlayer() {
               />
               <View style={styles.controlSpacer} />
               <IconButton
+                compact
                 name="close"
                 label="Close mini player"
                 onPress={closeVideo}
@@ -923,6 +964,31 @@ export default function NativeVideoPlayer() {
         </View>
       ) : null}
 
+      {showControls && controlsVisible ? (
+        <>
+          <View pointerEvents="none" style={[styles.topShadow, { height: 112 + insetsForFullscreen.top }]}>
+            <Image source={require("../../assets/player-shadow.png")} resizeMode="stretch" style={styles.shadowImage} />
+            <Text
+              style={[
+                styles.videoTitle,
+                  { color: Colors.dark.text },
+                {
+                  marginTop: insetsForFullscreen.top + 8,
+                  marginLeft: insetsForFullscreen.left + 12,
+                  marginRight: insetsForFullscreen.right + 12,
+                },
+              ]}
+              numberOfLines={2}
+            >
+              {activeVideo.title}
+            </Text>
+          </View>
+          <View pointerEvents="none" style={[styles.bottomShadow, { height: 112 + insetsForFullscreen.bottom }]}>
+            <Image source={require("../../assets/player-shadow.png")} resizeMode="stretch" style={[styles.shadowImage, styles.flippedShadow]} />
+          </View>
+        </>
+      ) : null}
+
       {showControls && controlsVisible && !showSpinner && !settingsOpen ? (
         <View pointerEvents="box-none" style={styles.centerControls}>
           <Pressable
@@ -937,7 +1003,7 @@ export default function NativeVideoPlayer() {
               pressed && styles.pressed,
             ]}
           >
-            <MaterialIcons name={playingEvent.isPlaying ? "pause" : "play-arrow"} size={36} color="#fff" />
+            <MaterialIcons name={playingEvent.isPlaying ? "pause" : "play-arrow"} size={48} color={Colors.dark.text} />
           </Pressable>
         </View>
       ) : null}
@@ -954,13 +1020,6 @@ export default function NativeVideoPlayer() {
             },
           ]}
         >
-          <BlurView
-            pointerEvents="none"
-            tint="dark"
-            intensity={35}
-            experimentalBlurMethod="dimezisBlurView"
-            style={styles.glassOverlay}
-          />
           <View
             style={styles.seekArea}
             onLayout={(event) => {
@@ -997,17 +1056,23 @@ export default function NativeVideoPlayer() {
           >
             <View style={styles.seekTrack}>
               <View
-                style={[styles.seekFill, { width: progress * trackWidth }]}
+                style={[
+                  styles.seekBuffered,
+                  { width: bufferedProgressValue * trackWidth },
+                ]}
+              />
+              <View
+                style={[styles.seekFill, { width: progress * trackWidth, backgroundColor: theme.accent }]}
               />
             </View>
             <View
               pointerEvents="none"
-              style={[styles.seekThumb, { left: thumbPosition }]}
+              style={[styles.seekThumb, { left: thumbPosition, backgroundColor: Colors.dark.accent }]}
             />
           </View>
 
           <View style={styles.controlRow}>
-            <Text style={styles.timeText}>
+            <Text style={[styles.timeText, { color: Colors.dark.text }]}>
               {formatClock(displayedTime)} / {formatClock(duration)}
             </Text>
             <View style={styles.controlSpacer} />
@@ -1028,7 +1093,7 @@ export default function NativeVideoPlayer() {
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.qualityButtonText}>
+              <Text style={[styles.qualityButtonText, { color: Colors.dark.text }]}>
                 {selectedQuality?.label ?? "Auto"}
               </Text>
             </Pressable>
@@ -1042,7 +1107,6 @@ export default function NativeVideoPlayer() {
               name={fullscreen ? "fullscreen-exit" : "fullscreen"}
               label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
               onPress={toggleFullscreen}
-              active={fullscreen}
             />
           </View>
         </View>
@@ -1059,14 +1123,16 @@ export default function NativeVideoPlayer() {
             style={[
               styles.settingsPanel,
               {
+                backgroundColor: theme.surface + "D9",
+                borderColor: theme.border,
                 top: insetsForFullscreen.top + 8,
                 bottom: insetsForFullscreen.bottom + 52,
                 right: insetsForFullscreen.right + 8,
               },
             ]}
           >
-            <View style={styles.panelHeader}>
-              <Text style={styles.panelTitle}>Video settings</Text>
+            <View style={[styles.panelHeader, { borderBottomColor: theme.border }]}>
+              <Text style={[styles.panelTitle, { color: theme.text }]}>Video settings</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Close video settings"
@@ -1077,7 +1143,7 @@ export default function NativeVideoPlayer() {
                   pressed && styles.pressed,
                 ]}
               >
-                <MaterialIcons name="close" size={20} color="#fff" />
+                <MaterialIcons name="close" size={20} color={theme.text} />
               </Pressable>
             </View>
             <ScrollView
@@ -1088,8 +1154,8 @@ export default function NativeVideoPlayer() {
             >
               <View style={styles.settingRow}>
                 <View style={styles.settingText}>
-                  <Text style={styles.settingLabel}>Data saver</Text>
-                  <Text style={styles.settingHint}>
+                  <Text style={[styles.settingLabel, { color: theme.text }]}>Data saver</Text>
+                  <Text style={[styles.settingHint, { color: theme.textMuted }]}>
                     Default {dataSaver ? "≤ 360p" : "≤ 1080p"}
                   </Text>
                 </View>
@@ -1100,15 +1166,15 @@ export default function NativeVideoPlayer() {
                     void handleDataSaverChange(value);
                   }}
                   disabled={savingDataSaver || switching}
-                  trackColor={{ false: "#555555", true: "#08777D" }}
-                  thumbColor={dataSaver ? "#ffffff" : "#dddddd"}
+                  trackColor={{ false: theme.trackMax, true: theme.accent }}
+                  thumbColor={theme.surface}
                 />
               </View>
               {settingsError ? (
-                <Text style={styles.panelError}>{settingsError}</Text>
+                <Text style={[styles.panelError, { color: theme.error }]}>{settingsError}</Text>
               ) : null}
-              <View style={styles.panelDivider} />
-              <Text style={styles.qualityHeading}>Quality</Text>
+              <View style={[styles.panelDivider, { backgroundColor: theme.border }]} />
+              <Text style={[styles.qualityHeading, { color: theme.textMuted }]}>Quality</Text>
               {selection?.qualities.map((quality) => {
                 const selected = quality.itag === selectedItag;
                 const disabled = switching || savingDataSaver;
@@ -1123,6 +1189,7 @@ export default function NativeVideoPlayer() {
                     style={({ pressed }) => [
                       styles.qualityOption,
                       selected && styles.qualityOptionSelected,
+                      selected && { borderColor: theme.accent, backgroundColor: theme.surfaceMuted },
                       disabled && styles.disabled,
                       pressed && styles.pressed,
                     ]}
@@ -1131,20 +1198,21 @@ export default function NativeVideoPlayer() {
                       style={[
                         styles.qualityLabel,
                         selected && styles.qualityLabelSelected,
+                        { color: selected ? theme.accent : theme.text },
                       ]}
                     >
                       {quality.label}
                     </Text>
                     {selected ? (
-                      <MaterialIcons name="check" size={18} color="#62D5DE" />
+                      <MaterialIcons name="check" size={18} color={theme.accent} />
                     ) : null}
                   </Pressable>
                 );
               })}
               {switching ? (
                 <View style={styles.switchingRow}>
-                  <ActivityIndicator size="small" color="#fff" />
-                  <Text style={styles.switchingText}>
+                  <ActivityIndicator size="small" color={theme.accent} />
+                  <Text style={[styles.switchingText, { color: theme.text }]}>
                     Switching quality…
                   </Text>
                 </View>
@@ -1305,9 +1373,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+    height: 30,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.45)",
+    paddingHorizontal: 2,
+    overflow: "hidden",
   },
   disabled: {
     opacity: 0.4,
@@ -1333,21 +1403,34 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingTop: 2,
   },
-  glassOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(20, 24, 30, 0.16)",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "rgba(255, 255, 255, 0.3)",
+  topShadow: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
   },
+  bottomShadow: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  shadowImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: "100%",
+    height: "100%",
+  },
+  flippedShadow: { transform: [{ scaleY: -1 }] },
+  videoTitle: { color: "#fff", fontSize: 16, fontWeight: "600" },
   centerControls: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
   },
   centerPlaybackButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1360,9 +1443,20 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
     overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.35)",
+    backgroundColor: "rgba(255,255,255,0.2)",
+  },
+  seekBuffered: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "rgba(255,255,255,0.45)",
   },
   seekFill: {
+    position: "absolute",
+    left: 0,
+    top: 0,
     height: 4,
     borderRadius: 2,
     backgroundColor: "#fff",
@@ -1387,6 +1481,13 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 2,
+  },
+  iconButtonCompact: {
+    width: 28,
+    height: 28,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 2,
