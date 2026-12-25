@@ -119,8 +119,14 @@ export async function loadPreferences(
     await storage.getItem(PREFERENCES_KEY),
     systemTheme,
   );
-  if (parsed.status !== "valid") {
+  if (parsed.status === "missing") {
     await savePreferences(storage, parsed.preferences);
+  } else if (parsed.status === "invalid") {
+    try {
+      await savePreferences(storage, parsed.preferences);
+    } catch {
+      // Use the repaired preferences for this session if storage is unavailable.
+    }
   }
   return parsed.preferences;
 }

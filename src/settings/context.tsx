@@ -11,13 +11,14 @@ import {
 import { useColorScheme } from "react-native";
 import { Colors } from "../colors";
 import {
-  loadPreferences,
   savePreferences,
   themeFromSystem,
   createPreferenceUpdateQueue,
   type Preferences,
   type ThemePreference,
 } from "./preferences";
+import { loadStartupPreferences } from "./startup";
+import StartupScreen from "./StartupScreen";
 
 type SettingsValue = {
   preferences: Preferences;
@@ -31,16 +32,29 @@ const SettingsContext = createContext<SettingsValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const systemTheme = themeFromSystem(useColorScheme());
+  const initialTheme = useRef(systemTheme).current;
   const [preferences, setPreferences] = useState<Preferences | null>(null);
+  const [startupError, setStartupError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   const updateQueue = useRef<
     ReturnType<typeof createPreferenceUpdateQueue> | null
   >(null);
   useEffect(() => {
-    loadPreferences(AsyncStorage, systemTheme).then((next) => {
-      updateQueue.current?.setLatestPreferences(next);
-      setPreferences(next);
+    let active = true;
+    loadStartupPreferences(AsyncStorage, initialTheme).then((result) => {
+      if (!active) return;
+      if (result.status === "error") {
+        setStartupError(true);
+      } else {
+        setStartupError(false);
+        updateQueue.current?.setLatestPreferences(result.preferences);
+        setPreferences(result.preferences);
+      }
+      setRetrying(false);
     });
-  }, [systemTheme]);
+    return () => { active = false; };
+  }, [attempt, initialTheme]);
   if (preferences && !updateQueue.current) {
     updateQueue.current = createPreferenceUpdateQueue(
       preferences,
@@ -56,7 +70,20 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       },
     [preferences],
   );
-  if (!value) return null;
+  if (!value) {
+    if (!startupError) return null;
+    return (
+      <StartupScreen
+        theme={systemTheme}
+        retrying={retrying}
+        onRetry={() => {
+          if (retrying) return;
+          setRetrying(true);
+          setAttempt((current) => current + 1);
+        }}
+      />
+    );
+  }
   return (
     <SettingsContext.Provider value={value}>
       {children}

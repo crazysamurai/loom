@@ -64,7 +64,9 @@ const MINI_MARGIN = 12;
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
 
-const notificationMetadata = (video: Video | null): VideoMetadata | undefined =>
+const notificationMetadata = (
+  video: Video | null,
+): VideoMetadata | undefined =>
   video
     ? {
         title: video.title,
@@ -107,7 +109,9 @@ function waitForSourceLoad(player: VideoPlayer, timeoutMs = 25_000) {
       action();
     };
     const timer = setTimeout(() => {
-      finish(() => reject(new Error("Timed out waiting for the video to load.")));
+      finish(() =>
+        reject(new Error("Timed out waiting for the video to load.")),
+      );
     }, timeoutMs);
     const sourceSubscription = player.addListener("sourceLoad", () => {
       finish(resolve);
@@ -270,7 +274,7 @@ export default function NativeVideoPlayer() {
   );
   const videoError =
     phase === "ready" && statusEvent.status === "error"
-      ? statusEvent.error?.message ?? "Playback failed."
+      ? (statusEvent.error?.message ?? "Playback failed.")
       : null;
   const displayError = error ?? videoError;
   const isBotCheckError = isYouTubeBotCheckError(displayError);
@@ -372,10 +376,7 @@ export default function NativeVideoPlayer() {
 
   const skipBy = (delta: number) => {
     if (phase !== "ready" || switchingRef.current || duration <= 0) return;
-    const target = Math.max(
-      0,
-      Math.min(duration, player.currentTime + delta),
-    );
+    const target = Math.max(0, Math.min(duration, player.currentTime + delta));
     player.currentTime = target;
     setCurrentTime(target);
     feedbackIdRef.current += 1;
@@ -484,13 +485,16 @@ export default function NativeVideoPlayer() {
             contentType: "dash",
             metadata,
           });
+          if (!mountedRef.current || runIdRef.current !== runId) return;
           await waitForSourceLoad(player, 15_000);
+          if (!mountedRef.current || runIdRef.current !== runId) return;
           player.currentTime = resumeAt;
           setCurrentTime(resumeAt);
           if (wasPlaying) player.play();
           else player.pause();
           setNotice(`Quality switch failed: ${messageOf(switchError)}`);
         } catch {
+          if (!mountedRef.current || runIdRef.current !== runId) return;
           setError(`Quality switch failed: ${messageOf(switchError)}`);
         }
       } else {
@@ -669,6 +673,7 @@ export default function NativeVideoPlayer() {
     activeFileRef.current = null;
 
     if (!videoId) {
+      player.showNowPlayingNotification = false;
       return;
     }
 
@@ -728,6 +733,7 @@ export default function NativeVideoPlayer() {
         setPhase("ready");
         setCurrentTime(0);
         player.currentTime = 0;
+        player.showNowPlayingNotification = true;
         player.play();
       } catch (loadError) {
         if (file) {
@@ -949,383 +955,478 @@ export default function NativeVideoPlayer() {
           </>
         ) : (
           <>
-      <Pressable
-        style={StyleSheet.absoluteFill}
-        onPress={handleVideoPress}
-        accessible={false}
-      />
-
-      {showSpinner ? (
-        <View pointerEvents="none" style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#fff" />
-          {spinnerLabel ? (
-            <Text style={styles.loadingText}>{spinnerLabel}</Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      {showControls && controlsVisible ? (
-        <>
-          <View pointerEvents="none" style={[styles.topShadow, { height: 112 + insetsForFullscreen.top }]}>
-            <Image source={require("../../assets/player-shadow.png")} resizeMode="stretch" style={styles.shadowImage} />
-            <Text
-              style={[
-                styles.videoTitle,
-                  { color: Colors.dark.text },
-                {
-                  marginTop: insetsForFullscreen.top + 8,
-                  marginLeft: insetsForFullscreen.left + 12,
-                  marginRight: insetsForFullscreen.right + 12,
-                },
-              ]}
-              numberOfLines={2}
-            >
-              {activeVideo.title}
-            </Text>
-          </View>
-          <View pointerEvents="none" style={[styles.bottomShadow, { height: 112 + insetsForFullscreen.bottom }]}>
-            <Image source={require("../../assets/player-shadow.png")} resizeMode="stretch" style={[styles.shadowImage, styles.flippedShadow]} />
-          </View>
-        </>
-      ) : null}
-
-      {showControls && controlsVisible && !showSpinner && !settingsOpen ? (
-        <View pointerEvents="box-none" style={styles.centerControls}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={playingEvent.isPlaying ? "Pause" : "Play"}
-            accessibilityState={{ disabled: !canControlPlayback }}
-            disabled={!canControlPlayback}
-            onPress={togglePlayback}
-            style={({ pressed }) => [
-              styles.centerPlaybackButton,
-              !canControlPlayback && styles.disabled,
-              pressed && styles.pressed,
-            ]}
-          >
-            <MaterialIcons name={playingEvent.isPlaying ? "pause" : "play-arrow"} size={48} color={Colors.dark.text} />
-          </Pressable>
-        </View>
-      ) : null}
-
-      {showControls && controlsVisible ? (
-        <View
-          pointerEvents="box-none"
-          style={[
-            styles.controlsLayer,
-            {
-              paddingBottom: insetsForFullscreen.bottom + 4,
-              paddingLeft: insetsForFullscreen.left + 12,
-              paddingRight: insetsForFullscreen.right + 12,
-            },
-          ]}
-        >
-          <View
-            style={styles.seekArea}
-            onLayout={(event) => {
-              const nextWidth = event.nativeEvent.layout.width;
-              trackWidthRef.current = nextWidth;
-              setTrackWidth(nextWidth);
-            }}
-            onStartShouldSetResponder={() => canScrub}
-            onMoveShouldSetResponder={() => canScrub}
-            onResponderGrant={handleScrubGrant}
-            onResponderMove={handleScrubMove}
-            onResponderRelease={handleScrubRelease}
-            onResponderTerminate={() => finishScrub()}
-            onResponderTerminationRequest={() => false}
-            accessible
-            accessibilityRole="adjustable"
-            accessibilityLabel="Seek"
-            accessibilityValue={{
-              min: 0,
-              max: Math.round(duration),
-              now: Math.round(displayedTime),
-            }}
-            accessibilityActions={[
-              { name: "increment", label: "Forward 10 seconds" },
-              { name: "decrement", label: "Backward 10 seconds" },
-            ]}
-            onAccessibilityAction={(event) => {
-              if (event.nativeEvent.actionName === "increment") {
-                skipBy(SKIP_SECONDS);
-              } else if (event.nativeEvent.actionName === "decrement") {
-                skipBy(-SKIP_SECONDS);
-              }
-            }}
-          >
-            <View style={styles.seekTrack}>
-              <View
-                style={[
-                  styles.seekBuffered,
-                  { width: bufferedProgressValue * trackWidth },
-                ]}
-              />
-              <View
-                style={[styles.seekFill, { width: progress * trackWidth, backgroundColor: theme.accent }]}
-              />
-            </View>
-            <View
-              pointerEvents="none"
-              style={[styles.seekThumb, { left: thumbPosition, backgroundColor: Colors.dark.accent }]}
-            />
-          </View>
-
-          <View style={styles.controlRow}>
-            <Text style={[styles.timeText, { color: Colors.dark.text }]}>
-              {formatClock(displayedTime)} / {formatClock(duration)}
-            </Text>
-            <View style={styles.controlSpacer} />
             <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Video settings"
-              accessibilityState={{
-                disabled: switching || savingDataSaver,
-                selected: settingsOpen,
-              }}
-              disabled={switching || savingDataSaver}
-              hitSlop={8}
-              onPress={openSettings}
-              style={({ pressed }) => [
-                styles.iconButton,
-                settingsOpen && styles.iconButtonActive,
-                (switching || savingDataSaver) && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.qualityButtonText, { color: Colors.dark.text }]}>
-                {selectedQuality?.label ?? "Auto"}
-              </Text>
-            </Pressable>
-            <IconButton
-              name="picture-in-picture-alt"
-              label="Minimize to mini player"
-              onPress={minimizeAndLeave}
-              disabled={!canControlPlayback}
+              style={StyleSheet.absoluteFill}
+              onPress={handleVideoPress}
+              accessible={false}
             />
-            <IconButton
-              name={fullscreen ? "fullscreen-exit" : "fullscreen"}
-              label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-              onPress={toggleFullscreen}
-            />
-          </View>
-        </View>
-      ) : null}
 
-      {showControls && settingsOpen ? (
-        <>
-          <Pressable
-            style={[StyleSheet.absoluteFill, styles.settingsBackdrop]}
-            onPress={closeSettings}
-            accessible={false}
-          />
-          <View
-            style={[
-              styles.settingsPanel,
-              {
-                backgroundColor: theme.surface + "D9",
-                borderColor: theme.border,
-                top: insetsForFullscreen.top + 8,
-                bottom: insetsForFullscreen.bottom + 52,
-                right: insetsForFullscreen.right + 8,
-              },
-            ]}
-          >
-            <View style={[styles.panelHeader, { borderBottomColor: theme.border }]}>
-              <Text style={[styles.panelTitle, { color: theme.text }]}>Video settings</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close video settings"
-                hitSlop={8}
-                onPress={closeSettings}
-                style={({ pressed }) => [
-                  styles.panelClose,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <MaterialIcons name="close" size={20} color={theme.text} />
-              </Pressable>
-            </View>
-            <ScrollView
-              accessibilityViewIsModal
-              style={styles.panelScroll}
-              contentContainerStyle={styles.panelContent}
-              showsVerticalScrollIndicator={false}
-            >
-              <View style={styles.settingRow}>
-                <View style={styles.settingText}>
-                  <Text style={[styles.settingLabel, { color: theme.text }]}>Data saver</Text>
-                  <Text style={[styles.settingHint, { color: theme.textMuted }]}>
-                    Default {dataSaver ? "≤ 360p" : "≤ 1080p"}
+            {showSpinner ? (
+              <View pointerEvents="none" style={styles.loadingOverlay}>
+                <ActivityIndicator size="large" color="#fff" />
+                {spinnerLabel ? (
+                  <Text style={styles.loadingText}>{spinnerLabel}</Text>
+                ) : null}
+              </View>
+            ) : null}
+
+            {showControls && controlsVisible ? (
+              <>
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.topShadow,
+                    { height: 112 + insetsForFullscreen.top },
+                  ]}
+                >
+                  <Image
+                    source={require("../../assets/player-shadow.png")}
+                    resizeMode="stretch"
+                    style={styles.shadowImage}
+                  />
+                  <Text
+                    style={[
+                      styles.videoTitle,
+                      { color: Colors.dark.text },
+                      {
+                        marginTop: insetsForFullscreen.top + 8,
+                        marginLeft: insetsForFullscreen.left + 12,
+                        marginRight: insetsForFullscreen.right + 12,
+                      },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {activeVideo.title}
                   </Text>
                 </View>
-                <Switch
-                  accessibilityLabel="Data saver"
-                  value={dataSaver}
-                  onValueChange={(value) => {
-                    void handleDataSaverChange(value);
-                  }}
-                  disabled={savingDataSaver || switching}
-                  trackColor={{ false: theme.trackMax, true: theme.accent }}
-                  thumbColor={theme.surface}
-                />
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.bottomShadow,
+                    { height: 112 + insetsForFullscreen.bottom },
+                  ]}
+                >
+                  <Image
+                    source={require("../../assets/player-shadow.png")}
+                    resizeMode="stretch"
+                    style={[styles.shadowImage, styles.flippedShadow]}
+                  />
+                </View>
+              </>
+            ) : null}
+
+            {showControls &&
+            controlsVisible &&
+            !showSpinner &&
+            !settingsOpen ? (
+              <View pointerEvents="box-none" style={styles.centerControls}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={playingEvent.isPlaying ? "Pause" : "Play"}
+                  accessibilityState={{ disabled: !canControlPlayback }}
+                  disabled={!canControlPlayback}
+                  onPress={togglePlayback}
+                  style={({ pressed }) => [
+                    styles.centerPlaybackButton,
+                    !canControlPlayback && styles.disabled,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <MaterialIcons
+                    name={playingEvent.isPlaying ? "pause" : "play-arrow"}
+                    size={48}
+                    color={Colors.dark.text}
+                  />
+                </Pressable>
               </View>
-              {settingsError ? (
-                <Text style={[styles.panelError, { color: theme.error }]}>{settingsError}</Text>
-              ) : null}
-              <View style={[styles.panelDivider, { backgroundColor: theme.border }]} />
-              <Text style={[styles.qualityHeading, { color: theme.textMuted }]}>Quality</Text>
-              {selection?.qualities.map((quality) => {
-                const selected = quality.itag === selectedItag;
-                const disabled = switching || savingDataSaver;
-                return (
+            ) : null}
+
+            {showControls && controlsVisible ? (
+              <View
+                pointerEvents="box-none"
+                style={[
+                  styles.controlsLayer,
+                  {
+                    paddingBottom: insetsForFullscreen.bottom + 4,
+                    paddingLeft: insetsForFullscreen.left + 12,
+                    paddingRight: insetsForFullscreen.right + 12,
+                  },
+                ]}
+              >
+                <View
+                  style={styles.seekArea}
+                  onLayout={(event) => {
+                    const nextWidth = event.nativeEvent.layout.width;
+                    trackWidthRef.current = nextWidth;
+                    setTrackWidth(nextWidth);
+                  }}
+                  onStartShouldSetResponder={() => canScrub}
+                  onMoveShouldSetResponder={() => canScrub}
+                  onResponderGrant={handleScrubGrant}
+                  onResponderMove={handleScrubMove}
+                  onResponderRelease={handleScrubRelease}
+                  onResponderTerminate={() => finishScrub()}
+                  onResponderTerminationRequest={() => false}
+                  accessible
+                  accessibilityRole="adjustable"
+                  accessibilityLabel="Seek"
+                  accessibilityValue={{
+                    min: 0,
+                    max: Math.round(duration),
+                    now: Math.round(displayedTime),
+                  }}
+                  accessibilityActions={[
+                    { name: "increment", label: "Forward 10 seconds" },
+                    { name: "decrement", label: "Backward 10 seconds" },
+                  ]}
+                  onAccessibilityAction={(event) => {
+                    if (event.nativeEvent.actionName === "increment") {
+                      skipBy(SKIP_SECONDS);
+                    } else if (event.nativeEvent.actionName === "decrement") {
+                      skipBy(-SKIP_SECONDS);
+                    }
+                  }}
+                >
+                  <View style={styles.seekTrack}>
+                    <View
+                      style={[
+                        styles.seekBuffered,
+                        { width: bufferedProgressValue * trackWidth },
+                      ]}
+                    />
+                    <View
+                      style={[
+                        styles.seekFill,
+                        {
+                          width: progress * trackWidth,
+                          backgroundColor: theme.accent,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      styles.seekThumb,
+                      {
+                        left: thumbPosition,
+                        backgroundColor: Colors.dark.accent,
+                      },
+                    ]}
+                  />
+                </View>
+
+                <View style={styles.controlRow}>
+                  <Text style={[styles.timeText, { color: Colors.dark.text }]}>
+                    {formatClock(displayedTime)} / {formatClock(duration)}
+                  </Text>
+                  <View style={styles.controlSpacer} />
                   <Pressable
-                    key={quality.itag}
                     accessibilityRole="button"
-                    accessibilityLabel={`${quality.label} quality`}
-                    accessibilityState={{ selected, disabled }}
-                    disabled={disabled}
-                    onPress={() => selectQuality(quality)}
+                    accessibilityLabel="Video settings"
+                    accessibilityState={{
+                      disabled: switching || savingDataSaver,
+                      selected: settingsOpen,
+                    }}
+                    disabled={switching || savingDataSaver}
+                    hitSlop={8}
+                    onPress={openSettings}
                     style={({ pressed }) => [
-                      styles.qualityOption,
-                      selected && styles.qualityOptionSelected,
-                      selected && { borderColor: theme.accent, backgroundColor: theme.surfaceMuted },
-                      disabled && styles.disabled,
+                      styles.iconButton,
+                      settingsOpen && styles.iconButtonActive,
+                      (switching || savingDataSaver) && styles.disabled,
                       pressed && styles.pressed,
                     ]}
                   >
                     <Text
                       style={[
-                        styles.qualityLabel,
-                        selected && styles.qualityLabelSelected,
-                        { color: selected ? theme.accent : theme.text },
+                        styles.qualityButtonText,
+                        { color: Colors.dark.text },
                       ]}
                     >
-                      {quality.label}
+                      {selectedQuality?.label ?? "Auto"}
                     </Text>
-                    {selected ? (
-                      <MaterialIcons name="check" size={18} color={theme.accent} />
-                    ) : null}
                   </Pressable>
-                );
-              })}
-              {switching ? (
-                <View style={styles.switchingRow}>
-                  <ActivityIndicator size="small" color={theme.accent} />
-                  <Text style={[styles.switchingText, { color: theme.text }]}>
-                    Switching quality…
-                  </Text>
+                  <IconButton
+                    name="picture-in-picture-alt"
+                    label="Minimize to mini player"
+                    onPress={minimizeAndLeave}
+                    disabled={!canControlPlayback}
+                  />
+                  <IconButton
+                    name={fullscreen ? "fullscreen-exit" : "fullscreen"}
+                    label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+                    onPress={toggleFullscreen}
+                  />
                 </View>
-              ) : null}
-            </ScrollView>
-          </View>
-        </>
-      ) : null}
-
-      {skipFeedback ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.skipFeedback,
-            skipFeedback.delta < 0 ? { left: "16%" } : { right: "16%" },
-          ]}
-        >
-          <Text style={styles.skipFeedbackText}>
-            {skipFeedback.delta > 0
-              ? `+${skipFeedback.delta}s`
-              : `${skipFeedback.delta}s`}
-          </Text>
-        </View>
-      ) : null}
-
-      {notice ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.notice,
-            { top: insetsForFullscreen.top + 8 },
-          ]}
-        >
-          <Text style={styles.noticeText}>{notice}</Text>
-        </View>
-      ) : null}
-
-      {displayError ? (
-        isBotCheckError ? (
-          <View style={styles.errorOverlay}>
-            <ScrollView
-              style={styles.errorScroll}
-              contentContainerStyle={styles.errorContent}
-              showsVerticalScrollIndicator={false}
-            >
-              <MaterialIcons name="error-outline" size={32} color="#fff" />
-              <Text style={styles.errorTitle}>YouTube blocked this video</Text>
-              <Text style={styles.errorText}>
-                YouTube thinks this request might be coming from a bot, so it
-                wants you to sign in before playing. This is a YouTube
-                restriction, not a problem with Loom.
-              </Text>
-              <View style={styles.errorTips}>
-                <Text style={styles.errorTipsTitle}>Things you can try</Text>
-                <Text style={styles.errorTip}>
-                  • Turn on a VPN, or switch between Wi-Fi and mobile data, to
-                  get a different IP address.
-                </Text>
-                <Text style={styles.errorTip}>
-                  • After changing networks, tap Retry.
-                </Text>
-                <Text style={styles.errorTip}>
-                  • Wait a few minutes and try again; these blocks can be
-                  temporary.
-                </Text>
-                <Text style={styles.errorTip}>
-                  • Open the video in the YouTube app or website instead.
-                </Text>
               </View>
-              <View style={styles.errorActions}>
+            ) : null}
+
+            {showControls && settingsOpen ? (
+              <>
                 <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Retry playback"
-                  onPress={retryPlayback}
-                  style={({ pressed }) => [
-                    styles.retryButton,
-                    pressed && styles.pressed,
+                  style={[StyleSheet.absoluteFill, styles.settingsBackdrop]}
+                  onPress={closeSettings}
+                  accessible={false}
+                />
+                <View
+                  style={[
+                    styles.settingsPanel,
+                    {
+                      backgroundColor: theme.surface + "D9",
+                      borderColor: theme.border,
+                      top: insetsForFullscreen.top + 8,
+                      bottom: insetsForFullscreen.bottom + 52,
+                      right: insetsForFullscreen.right + 8,
+                    },
                   ]}
                 >
-                  <Text style={styles.retryLabel}>Retry</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Open in YouTube"
-                  onPress={openInYouTube}
-                  style={({ pressed }) => [
-                    styles.secondaryButton,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={styles.retryLabel}>Open in YouTube</Text>
-                </Pressable>
+                  <View
+                    style={[
+                      styles.panelHeader,
+                      { borderBottomColor: theme.border },
+                    ]}
+                  >
+                    <Text style={[styles.panelTitle, { color: theme.text }]}>
+                      Video settings
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Close video settings"
+                      hitSlop={8}
+                      onPress={closeSettings}
+                      style={({ pressed }) => [
+                        styles.panelClose,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <MaterialIcons
+                        name="close"
+                        size={20}
+                        color={theme.text}
+                      />
+                    </Pressable>
+                  </View>
+                  <ScrollView
+                    accessibilityViewIsModal
+                    style={styles.panelScroll}
+                    contentContainerStyle={styles.panelContent}
+                    showsVerticalScrollIndicator={false}
+                  >
+                    <View style={styles.settingRow}>
+                      <View style={styles.settingText}>
+                        <Text
+                          style={[styles.settingLabel, { color: theme.text }]}
+                        >
+                          Data saver
+                        </Text>
+                        <Text
+                          style={[
+                            styles.settingHint,
+                            { color: theme.textMuted },
+                          ]}
+                        >
+                          Default {dataSaver ? "≤ 360p" : "≤ 1080p"}
+                        </Text>
+                      </View>
+                      <Switch
+                        accessibilityLabel="Data saver"
+                        value={dataSaver}
+                        onValueChange={(value) => {
+                          void handleDataSaverChange(value);
+                        }}
+                        disabled={savingDataSaver || switching}
+                        trackColor={{
+                          false: theme.trackMax,
+                          true: theme.accent,
+                        }}
+                        thumbColor={theme.surface}
+                      />
+                    </View>
+                    {settingsError ? (
+                      <Text style={[styles.panelError, { color: theme.error }]}>
+                        {settingsError}
+                      </Text>
+                    ) : null}
+                    <View
+                      style={[
+                        styles.panelDivider,
+                        { backgroundColor: theme.border },
+                      ]}
+                    />
+                    <Text
+                      style={[
+                        styles.qualityHeading,
+                        { color: theme.textMuted },
+                      ]}
+                    >
+                      Quality
+                    </Text>
+                    {selection?.qualities.map((quality) => {
+                      const selected = quality.itag === selectedItag;
+                      const disabled = switching || savingDataSaver;
+                      return (
+                        <Pressable
+                          key={quality.itag}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${quality.label} quality`}
+                          accessibilityState={{ selected, disabled }}
+                          disabled={disabled}
+                          onPress={() => selectQuality(quality)}
+                          style={({ pressed }) => [
+                            styles.qualityOption,
+                            selected && styles.qualityOptionSelected,
+                            selected && {
+                              borderColor: theme.accent,
+                              backgroundColor: theme.surfaceMuted,
+                            },
+                            disabled && styles.disabled,
+                            pressed && styles.pressed,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.qualityLabel,
+                              selected && styles.qualityLabelSelected,
+                              { color: selected ? theme.accent : theme.text },
+                            ]}
+                          >
+                            {quality.label}
+                          </Text>
+                          {selected ? (
+                            <MaterialIcons
+                              name="check"
+                              size={18}
+                              color={theme.accent}
+                            />
+                          ) : null}
+                        </Pressable>
+                      );
+                    })}
+                    {switching ? (
+                      <View style={styles.switchingRow}>
+                        <ActivityIndicator size="small" color={theme.accent} />
+                        <Text
+                          style={[styles.switchingText, { color: theme.text }]}
+                        >
+                          Switching quality…
+                        </Text>
+                      </View>
+                    ) : null}
+                  </ScrollView>
+                </View>
+              </>
+            ) : null}
+
+            {skipFeedback ? (
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.skipFeedback,
+                  skipFeedback.delta < 0 ? { left: "16%" } : { right: "16%" },
+                ]}
+              >
+                <Text style={styles.skipFeedbackText}>
+                  {skipFeedback.delta > 0
+                    ? `+${skipFeedback.delta}s`
+                    : `${skipFeedback.delta}s`}
+                </Text>
               </View>
-            </ScrollView>
-          </View>
-        ) : (
-          <View style={[styles.errorOverlay, styles.errorCentered]}>
-            <MaterialIcons name="error-outline" size={32} color="#fff" />
-            <Text style={styles.errorText}>{displayError}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Retry playback"
-              onPress={retryPlayback}
-              style={({ pressed }) => [
-                styles.retryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.retryLabel}>Retry</Text>
-            </Pressable>
-          </View>
-        )
-      ) : null}
+            ) : null}
+
+            {notice ? (
+              <View
+                pointerEvents="none"
+                style={[styles.notice, { top: insetsForFullscreen.top + 8 }]}
+              >
+                <Text style={styles.noticeText}>{notice}</Text>
+              </View>
+            ) : null}
+
+            {displayError ? (
+              isBotCheckError ? (
+                <View style={styles.errorOverlay}>
+                  <ScrollView
+                    style={styles.errorScroll}
+                    contentContainerStyle={styles.errorContent}
+                    showsVerticalScrollIndicator={false}
+                  >
+                    <MaterialIcons
+                      name="error-outline"
+                      size={32}
+                      color="#fff"
+                    />
+                    <Text style={styles.errorTitle}>
+                      YouTube blocked this video
+                    </Text>
+                    <Text style={styles.errorText}>
+                      YouTube thinks this request might be coming from a bot, so
+                      it wants you to sign in before playing. This is a YouTube
+                      restriction, not a problem with Loom.
+                    </Text>
+                    <View style={styles.errorTips}>
+                      <Text style={styles.errorTipsTitle}>
+                        Things you can try
+                      </Text>
+                      <Text style={styles.errorTip}>
+                        • Turn on a VPN, or switch between Wi-Fi and mobile
+                        data, to get a different IP address.
+                      </Text>
+                      <Text style={styles.errorTip}>
+                        • After changing networks, tap Retry.
+                      </Text>
+                      <Text style={styles.errorTip}>
+                        • Wait a few minutes and try again; these blocks can be
+                        temporary.
+                      </Text>
+                      <Text style={styles.errorTip}>
+                        • Open the video in the YouTube app or website instead.
+                      </Text>
+                    </View>
+                    <View style={styles.errorActions}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Retry playback"
+                        onPress={retryPlayback}
+                        style={({ pressed }) => [
+                          styles.retryButton,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <Text style={styles.retryLabel}>Retry</Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Open in YouTube"
+                        onPress={openInYouTube}
+                        style={({ pressed }) => [
+                          styles.secondaryButton,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <Text style={styles.retryLabel}>Open in YouTube</Text>
+                      </Pressable>
+                    </View>
+                  </ScrollView>
+                </View>
+              ) : (
+                <View style={[styles.errorOverlay, styles.errorCentered]}>
+                  <MaterialIcons name="error-outline" size={32} color="#fff" />
+                  <Text style={styles.errorText}>{displayError}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Retry playback"
+                    onPress={retryPlayback}
+                    style={({ pressed }) => [
+                      styles.retryButton,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={styles.retryLabel}>Retry</Text>
+                  </Pressable>
+                </View>
+              )
+            ) : null}
           </>
         )}
       </View>
