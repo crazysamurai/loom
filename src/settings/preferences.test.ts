@@ -28,6 +28,11 @@ describe("preferences", () => {
       preferences: { ...DEFAULT_PREFERENCES, theme: "dark" },
     });
   });
+  it("defaults the feed duration to the largest available option", () => {
+    expect(DEFAULT_PREFERENCES.defaultDuration).toBe(
+      DEFAULT_PREFERENCES.maximumDuration,
+    );
+  });
   it("persists defaults for empty storage using the system theme", async () => {
     const fake = storage(null);
     const defaults = { ...DEFAULT_PREFERENCES, theme: "dark" };
@@ -185,6 +190,23 @@ describe("preferences", () => {
         dataSaver: "yes" as unknown as boolean,
       }),
     ).toContain("Data saver");
+  });
+  it("moves the default duration to the new maximum when the old default is no longer offered", async () => {
+    let published = prefs;
+    const queue = createPreferenceUpdateQueue(
+      prefs,
+      async () => undefined,
+      (next) => {
+        published = next;
+      },
+    );
+
+    expect(await queue.updatePreferences({ maximumDuration: 120 })).toBeNull();
+    expect(published).toEqual({
+      ...prefs,
+      maximumDuration: 120,
+      defaultDuration: 120,
+    });
   });
   it("retains concurrent preference changes in the update queue", async () => {
     const resolvers: Array<() => void> = [];

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/pxls-logo.png" alt="PXLS Logo" width="180">
+  <img src="assets/waves-gradient/frame-0.png" alt="waves logo" width="320">
 </p>
 
-<h1 align="center">PXLS</h1>
+<h1 align="center">waves</h1>
 
 <p align="center">
   Follow creators, not algorithms.
@@ -10,15 +10,15 @@
 
 A lightweight Android-only YouTube subscription feed built with React Native and Expo.
 
-**Platform support:** PXLS is an Android application. iOS, web, and other operating systems are not supported targets.
+**Platform support:** waves is an Android application. iOS, web, and other operating systems are not supported targets.
 
-PXLS helps users follow their favorite YouTube channels without the distractions of the standard YouTube homepage. Instead of algorithmic recommendations, Shorts, trending videos, and endless scrolling, PXLS creates a clean chronological feed from channels you choose.
+waves helps users follow their favorite YouTube channels without the distractions of the standard YouTube homepage. Instead of algorithmic recommendations, Shorts, trending videos, and endless scrolling, waves creates a clean chronological feed from channels you choose.
 
 ---
 
 ## Description
 
-PXLS aggregates recent videos from the channels you choose into a single feed and provides filtering tools to help you find the content you actually want to watch.
+waves aggregates recent videos from the channels you choose into a single feed and provides filtering tools to help you find the content you actually want to watch.
 
 ### Features
 
@@ -72,8 +72,8 @@ This project also serves as a learning experience for React Native, Expo, API in
 Clone the repository:
 
 ```bash
-git clone https://github.com/crazysamurai/loom.git
-cd loom
+git clone https://github.com/crazysamurai/waves.git
+cd waves
 ```
 
 Install dependencies:
@@ -90,7 +90,7 @@ Start the development server:
 npx expo start --android
 ```
 
-Run PXLS on an Android emulator or physical Android device. You can use Expo Go on Android for development.
+Run waves on an Android emulator or physical Android device. You can use Expo Go on Android for development.
 
 For more info on creating and running builds I recommend you refer to [Expo docs](https://docs.expo.dev/)
 
@@ -98,7 +98,7 @@ For more info on creating and running builds I recommend you refer to [Expo docs
 
 ## Usage
 
-**Download the Android APK from the [releases](https://github.com/crazysamurai/loom/releases).**
+**Download the Android APK from the [releases](https://github.com/crazysamurai/waves/releases).**
 **The app has been tested on Android 13 and later.**
 
 ### Add Channels

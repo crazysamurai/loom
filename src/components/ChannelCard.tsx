@@ -10,33 +10,47 @@ type Props = {
   handle: string;
   subscribers: string;
   image: string;
+  onPress: () => void;
   onRemove: () => void;
 };
 
-export default function ChannelCard({ name, handle, subscribers, image, onRemove }: Props) {
+export default function ChannelCard({
+  name,
+  handle,
+  subscribers,
+  image,
+  onPress,
+  onRemove,
+}: Props) {
   const theme = useTheme();
 
   return (
     <View style={[styles.card, { borderColor: theme.border }]}>
       <GlassBackground />
-      <View style={{ marginHorizontal: 10 }}>
-        <Image
-          source={{
-            uri: image,
-          }}
-          style={[styles.profileImg, { borderColor: theme.border }]}
-        ></Image>
-      </View>
-      <View style={styles.metadata}>
-        <Text style={[styles.profileName, { color: theme.text }]} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={[interfaceText.metadata, { color: theme.textMuted }]}>{handle}</Text>
-        <Text style={[interfaceText.metadata, { color: theme.textMuted }]}>{subscribers}</Text>
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${name}`}
+        style={({ pressed }) => [styles.open, { opacity: pressed ? 0.8 : 1 }]}
+        onPress={onPress}
+      >
+        <View style={{ marginHorizontal: 10 }}>
+          <Image
+            source={{
+              uri: image,
+            }}
+            style={[styles.profileImg, { borderColor: theme.border }]}
+          ></Image>
+        </View>
+        <View style={styles.metadata}>
+          <Text style={[styles.profileName, { color: theme.text }]} numberOfLines={1}>
+            {name}
+          </Text>
+          <Text style={[interfaceText.metadata, { color: theme.textMuted }]}>{handle}</Text>
+          <Text style={[interfaceText.metadata, { color: theme.textMuted }]}>{subscribers}</Text>
+        </View>
+      </Pressable>
       <View
         style={{
-          // borderWidth: 1,
           height: 80,
           marginHorizontal: 10,
           justifyContent: "center",
@@ -76,6 +90,12 @@ const styles = StyleSheet.create({
     minHeight: 100,
     alignItems: "center",
   },
+  open: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 100,
+  },
   profileName: {
     fontSize: 18,
     fontWeight: "600",
@@ -85,10 +105,6 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderWidth: 1,
-  },
-  profileText: {
-    fontSize: 16,
-    fontWeight: "500",
   },
   metadata: {
     flex: 1,

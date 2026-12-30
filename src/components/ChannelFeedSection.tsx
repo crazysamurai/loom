@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import type { ChannelFeed } from "../feed/group";
 import type { Channel } from "../storage/channels";
+import { router } from "expo-router";
 import { useTheme } from "../settings/context";
 import { interfaceText } from "../typography";
 import ThumbnailCard from "./ThumbnailCard";
@@ -20,16 +21,28 @@ export default function ChannelFeedSection({ group, offsets }: Props) {
   const restored = useRef(initialOffset.current === 0);
   const { channel, videos } = group;
 
+  function openChannel() {
+    router.push({
+      pathname: "/channel",
+      params: { channelId: String(channel.id) },
+    });
+  }
+
   return (
     <View style={styles.section}>
-      <View style={styles.header}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${channel.name}`}
+        style={({ pressed }) => [styles.header, { opacity: pressed ? 0.8 : 1 }]}
+        onPress={openChannel}
+      >
         {channel.image ? <Image source={{ uri: channel.image }} style={styles.avatar} /> : null}
         <View style={styles.headerText}>
           <Text style={[styles.name, { color: theme.text }]} numberOfLines={2}>{channel.name}</Text>
           {channel.handle ? <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>{channel.handle}</Text> : null}
           {channel.subscribers ? <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>{channel.subscribers}</Text> : null}
         </View>
-      </View>
+      </Pressable>
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -53,11 +66,20 @@ export default function ChannelFeedSection({ group, offsets }: Props) {
         ))}
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ disabled: true }}
-          disabled
-          style={[styles.viewAll, { backgroundColor: glassColor(theme.surfaceMuted), borderColor: theme.border }]}
+          accessibilityLabel={`View all videos from ${channel.name}`}
+          style={({ pressed }) => [
+            styles.viewAll,
+            {
+              backgroundColor: glassColor(
+                pressed ? theme.surface : theme.surfaceMuted,
+              ),
+              borderColor: theme.border,
+              opacity: pressed ? 0.8 : 1,
+            },
+          ]}
+          onPress={openChannel}
         >
-          <Text style={[interfaceText.label, { color: theme.textMuted }]}>View all</Text>
+          <Text style={[interfaceText.label, { color: theme.text }]}>View all</Text>
         </Pressable>
       </ScrollView>
     </View>

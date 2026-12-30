@@ -7,18 +7,15 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet } from "react-native";
-import { useTheme } from "../settings/context";
-import PixelAssembleLogo from "./PixelAssembleLogo";
-import PixelSortLogo from "./PixelSortLogo";
-
-// Choose "sort" or "assemble".
-const SPLASH_ANIMATION: "sort" | "assemble" = "assemble";
-const splashAnimations = {
-  sort: { Logo: PixelSortLogo, easing: Easing.bezier(0.42, 0, 0.22, 1) },
-  assemble: { Logo: PixelAssembleLogo, easing: Easing.linear },
-};
-const { Logo, easing } = splashAnimations[SPLASH_ANIMATION];
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  StyleSheet,
+} from "react-native";
+import { useThemePreference } from "../settings/context";
+import WavesGradientLogo from "./WavesGradientLogo";
 
 type BootValue = {
   finishBoot: () => void;
@@ -45,15 +42,17 @@ export function useBoot() {
 }
 
 function ThemedSplash({ booted }: { booted: boolean }) {
-  const theme = useTheme();
+  const theme = useThemePreference();
   const opacity = useRef(new Animated.Value(1)).current;
   const progress = useRef(new Animated.Value(0)).current;
   const [animationDone, setAnimationDone] = useState(false);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
+    if (!visible) return;
     let active = true;
     let animation: Animated.CompositeAnimation | undefined;
+    let readyTimer: ReturnType<typeof setTimeout> | undefined;
     AccessibilityInfo.isReduceMotionEnabled().then(
       (reduced) => {
         if (!active) return;
@@ -61,25 +60,27 @@ function ThemedSplash({ booted }: { booted: boolean }) {
           setAnimationDone(true);
           return;
         }
-        animation = Animated.timing(progress, {
+        const timing = Animated.timing(progress, {
           toValue: 1,
-          delay: 180,
-          duration: 1050,
-          easing,
+          duration: 2200,
+          easing: Easing.linear,
           useNativeDriver: Platform.OS !== "web",
           isInteraction: false,
         });
-        animation.start(({ finished }) => {
-          if (active && finished) setAnimationDone(true);
-        });
+        animation = Animated.loop(timing);
+        animation.start();
+        readyTimer = setTimeout(() => { if (active) setAnimationDone(true); }, 850);
       },
-      () => { if (active) setAnimationDone(true); },
+      () => {
+        if (active) setAnimationDone(true);
+      },
     );
     return () => {
       active = false;
+      if (readyTimer) clearTimeout(readyTimer);
       animation?.stop();
     };
-  }, [progress]);
+  }, [progress, visible]);
 
   useEffect(() => {
     if (!booted || !animationDone) return;
@@ -101,10 +102,15 @@ function ThemedSplash({ booted }: { booted: boolean }) {
     <Animated.View
       style={[
         StyleSheet.absoluteFillObject,
-        { backgroundColor: theme.background, opacity, alignItems: "center", justifyContent: "center" },
+        {
+          backgroundColor: theme === "dark" ? "#000000" : "#BDD2D5",
+          opacity,
+          alignItems: "center",
+          justifyContent: "center",
+        },
       ]}
     >
-      <Logo progress={progress} />
+      <WavesGradientLogo progress={progress} />
     </Animated.View>
   );
 }

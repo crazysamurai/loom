@@ -8,7 +8,7 @@ import { useTheme } from "../settings/context";
 import { interfaceText } from "../typography";
 import CustomSlider from "./CustomSlider";
 import ChannelFilter from "./ChannelFilter";
-import pxlsLogo from "../../assets/pxls-logo.png";
+import wavesLogo from "../../assets/waves-gradient/frame-0.png";
 
 type Props = {
   open: boolean;
@@ -37,12 +37,12 @@ export default function FeedFilters({
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="About PXLS"
+          accessibilityLabel="About waves"
           onPress={() => router.push("/about")}
           style={styles.logoButton}
         >
           <Image
-            source={pxlsLogo}
+            source={wavesLogo}
             style={styles.logo}
             resizeMode="contain"
             accessible={false}
@@ -101,14 +101,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   logoButton: {
-    width: 44,
-    height: 44,
+    minWidth: 100,
+    minHeight: 44,
     justifyContent: "center",
     alignItems: "center",
   },
   logo: {
-    width: 40,
-    height: 40,
+    width: 92,
+    height: 92 * (340 / 1400),
   },
   button: {
     alignSelf: "flex-end",

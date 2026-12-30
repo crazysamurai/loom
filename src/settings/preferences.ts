@@ -20,7 +20,7 @@ export const PREFERENCES_KEY = "preferences";
 export const DEFAULT_PREFERENCES: Preferences = {
   version: 1,
   videosPerChannel: 10,
-  defaultDuration: 20,
+  defaultDuration: 90,
   maximumDuration: 90,
   maximumChannels: 12,
   theme: "light",
@@ -157,7 +157,7 @@ export function createPreferenceUpdateQueue(
       );
       if (error) return error;
 
-      const next = { ...latestPreferences, ...change };
+      const next = normalizePreferenceChange(latestPreferences, change);
       try {
         await save(next);
         latestPreferences = next;
@@ -182,12 +182,27 @@ export function createPreferenceUpdateQueue(
   };
 }
 
+function normalizePreferenceChange(
+  preferences: Preferences,
+  change: Partial<Preferences>,
+): Preferences {
+  const next = { ...preferences, ...change };
+  if (
+    change.maximumDuration !== undefined &&
+    change.defaultDuration === undefined &&
+    !getDurationOptions(next.maximumDuration).includes(next.defaultDuration)
+  ) {
+    next.defaultDuration = next.maximumDuration;
+  }
+  return next;
+}
+
 export function validatePreferenceChange(
   preferences: Preferences,
   change: Partial<Preferences>,
   channelCount = 0,
 ): string | null {
-  const next = { ...preferences, ...change };
+  const next = normalizePreferenceChange(preferences, change);
   if (!integerInRange(next.videosPerChannel, 5, 15))
     return "Videos per channel must be between 5 and 15.";
   if (!MAXIMUM_DURATIONS.includes(next.maximumDuration))

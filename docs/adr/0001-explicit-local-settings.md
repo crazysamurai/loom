@@ -1,6 +1,6 @@
 # Use Explicit Local Settings for Feed and Theme Preferences
 
-PXLS will store the five settings as one versioned local preferences object and hydrate it before rendering the main tabs. Theme choice becomes explicit Light or Dark after first launch, and preference changes do not trigger feed refreshes; this preserves cached content and avoids surprising network usage while keeping user intent stable across launches.
+waves will store the five settings as one versioned local preferences object and hydrate it before rendering the main tabs. Theme choice becomes explicit Light or Dark after first launch, and preference changes do not trigger feed refreshes; this preserves cached content and avoids surprising network usage while keeping user intent stable across launches.
 
 ## Considered Options
 

@@ -162,7 +162,7 @@ describe("netStatus", () => {
     delete process.env.EXPO_PUBLIC_YOUTUBE_API_KEY;
     globalThis.fetch = vi.fn() as typeof fetch;
 
-    await expect(import("../../app/settings.js")).resolves.toHaveProperty(
+    await expect(import("../../app/(tabs)/settings.js")).resolves.toHaveProperty(
       "default",
     );
   });

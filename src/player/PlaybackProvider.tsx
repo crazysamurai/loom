@@ -10,13 +10,20 @@ import React, {
 } from "react";
 import { router, usePathname } from "expo-router";
 import type { Video } from "../services/ytService";
+import {
+  samePlaylistContext,
+  type PlaylistContext,
+} from "./playlistContext";
+
+export type { PlaylistContext };
 
 export type PlayerMode = "idle" | "full" | "mini";
 
 type PlaybackValue = {
   activeVideo: Video | null;
+  playlistContext: PlaylistContext | null;
   mode: PlayerMode;
-  openVideo: (video: Video) => void;
+  openVideo: (video: Video, playlist?: PlaylistContext | null) => void;
   scheduleMinimize: () => void;
   minimizeAndLeave: () => void;
   expand: () => void;
@@ -27,8 +34,11 @@ const PlaybackContext = createContext<PlaybackValue | null>(null);
 
 export function PlaybackProvider({ children }: { children: ReactNode }) {
   const [activeVideo, setActiveVideo] = useState<Video | null>(null);
+  const [playlistContext, setPlaylistContext] =
+    useState<PlaylistContext | null>(null);
   const [mode, setMode] = useState<PlayerMode>("idle");
   const activeVideoRef = useRef<Video | null>(null);
+  const playlistContextRef = useRef<PlaylistContext | null>(null);
   const pathname = usePathname();
   const lastScreenRef = useRef<string>("/feed");
 
@@ -38,13 +48,21 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     }
   }, [pathname]);
 
-  const openVideo = useCallback((video: Video) => {
-    if (activeVideoRef.current?.id !== video.id) {
-      activeVideoRef.current = video;
-      setActiveVideo(video);
-    }
-    setMode("full");
-  }, []);
+  const openVideo = useCallback(
+    (video: Video, playlist?: PlaylistContext | null) => {
+      const nextPlaylist = playlist ?? null;
+      if (activeVideoRef.current?.id !== video.id) {
+        activeVideoRef.current = video;
+        setActiveVideo(video);
+      }
+      if (!samePlaylistContext(playlistContextRef.current, nextPlaylist)) {
+        playlistContextRef.current = nextPlaylist;
+        setPlaylistContext(nextPlaylist);
+      }
+      setMode("full");
+    },
+    [],
+  );
 
   const scheduleMinimize = useCallback(() => {
     if (!activeVideoRef.current) return;
@@ -66,22 +84,31 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     if (!video) return;
     setMode("full");
     if (pathname !== "/player") {
+      const playlist = playlistContextRef.current;
       router.push({
         pathname: "/player",
-        params: { video: JSON.stringify(video) },
+        params: {
+          video: JSON.stringify(video),
+          ...(playlist
+            ? { playlistId: playlist.id, playlistTitle: playlist.title }
+            : {}),
+        },
       });
     }
   }, [pathname]);
 
   const closeVideo = useCallback(() => {
     activeVideoRef.current = null;
+    playlistContextRef.current = null;
     setActiveVideo(null);
+    setPlaylistContext(null);
     setMode("idle");
   }, []);
 
   const value = useMemo(
     () => ({
       activeVideo,
+      playlistContext,
       mode,
       openVideo,
       scheduleMinimize,
@@ -91,6 +118,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
     }),
     [
       activeVideo,
+      playlistContext,
       closeVideo,
       expand,
       minimizeAndLeave,

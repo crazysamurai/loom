@@ -1,4 +1,5 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { useTheme } from "../settings/context";
 import { fetchVideoStats, type Video } from "../services/ytService";
 import { useEffect, useState } from "react";
@@ -41,7 +42,21 @@ export default function VideoDetails({ video }: { video: Video }) {
   return (
     <View>
     <View style={styles.details}>
-      {video.avatar ? <Image source={{ uri: video.avatar }} style={styles.avatar} /> : null}
+      {video.avatar ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${video.channelTitle} channel`}
+          style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+          onPress={() =>
+            router.push({
+              pathname: "/channel",
+              params: { channelId: String(video.channelId) },
+            })
+          }
+        >
+          <Image source={{ uri: video.avatar }} style={styles.avatar} />
+        </Pressable>
+      ) : null}
       <View style={styles.content}>
       <Text style={[styles.title, { color: theme.text }]}>{video.title}</Text>
       {handle ? <Text style={[styles.detail, { color: theme.textMuted }]} numberOfLines={1}>

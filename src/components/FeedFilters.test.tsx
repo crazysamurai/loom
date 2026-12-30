@@ -38,7 +38,7 @@ function elements(node: ReactNode): ReactElement<Record<string, any>>[] {
 }
 
 describe("FeedFilters", () => {
-  it("links the PXLS logo to the About page", () => {
+  it("links the waves logo to the About page", () => {
     const header = elements(FeedFilters({
       open: false,
       onToggle: vi.fn(),
@@ -48,7 +48,7 @@ describe("FeedFilters", () => {
       selectedChannelId: null,
       setSelectedChannelId: vi.fn(),
     }));
-    const logo = header.find((element) => element.props.accessibilityLabel === "About PXLS")!;
+    const logo = header.find((element) => element.props.accessibilityLabel === "About waves")!;
     logo.props.onPress();
     expect(push).toHaveBeenCalledWith("/about");
   });

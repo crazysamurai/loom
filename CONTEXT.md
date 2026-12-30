@@ -1,6 +1,6 @@
-# PXLS Settings and Feed Context
+# waves Settings and Feed Context
 
-This glossary defines the user-facing concepts shared by PXLS’s feed, channels, and settings experiences.
+This glossary defines the user-facing concepts shared by waves’ feed, channels, and settings experiences.
 
 ## Preferences and feed
 
@@ -27,11 +27,11 @@ _Avoid_: Subscription, feed channel
 ## Status and navigation
 
 **Device connectivity**:
-Whether the device can reach the internet independently of PXLS’s YouTube API check.
+Whether the device can reach the internet independently of waves’ YouTube API check.
 _Avoid_: YouTube status, API availability
 
 **YouTube API availability**:
-Whether PXLS’s configured YouTube API request succeeds after device connectivity is confirmed.
+Whether waves’ configured YouTube API request succeeds after device connectivity is confirmed.
 _Avoid_: Device connectivity
 
 **About**:

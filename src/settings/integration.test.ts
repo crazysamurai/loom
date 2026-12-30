@@ -43,24 +43,27 @@ describe("settings integration contracts", () => {
 
   it("passes the saved feed limit to every channel and filters short videos", async () => {
     const channels = [{ id: 1 }, { id: 2 }];
-    const fetchUploads = vi.fn(async (channel: { id: number }, limit: number) => [
-      {
-        id: `${channel.id}-short`,
-        durationSeconds: 60,
-        publishedAt: `2026-01-0${channel.id}`,
-      },
-      {
-        id: `${channel.id}-${limit}`,
-        durationSeconds: limit * 60,
-        publishedAt: `2026-02-0${channel.id}`,
-      },
-    ]);
+    const fetchUploadsPage = vi.fn(async (channel: { id: number }, limit: number) => ({
+      videos: [
+        {
+          id: `${channel.id}-short`,
+          durationSeconds: 60,
+          publishedAt: `2026-01-0${channel.id}`,
+        },
+        {
+          id: `${channel.id}-${limit}`,
+          durationSeconds: limit * 60,
+          publishedAt: `2026-02-0${channel.id}`,
+        },
+      ],
+      nextPageToken: null,
+    }));
     const saveFeed = vi.fn(async () => undefined);
 
-    const feed = await refreshFeed(channels, 15, fetchUploads, saveFeed);
+    const feed = await refreshFeed(channels, 15, fetchUploadsPage, saveFeed);
 
-    expect(fetchUploads).toHaveBeenNthCalledWith(1, channels[0], 15);
-    expect(fetchUploads).toHaveBeenNthCalledWith(2, channels[1], 15);
+    expect(fetchUploadsPage).toHaveBeenCalledWith(channels[0], 15);
+    expect(fetchUploadsPage).toHaveBeenCalledWith(channels[1], 15);
     expect(feed).toHaveLength(2);
     expect(feed.every((video) => video.durationSeconds > 180)).toBe(true);
     expect(saveFeed).toHaveBeenCalledOnce();

@@ -60,7 +60,7 @@ function renderSection(currentChannel = channel, offsets = new Map<number, numbe
 beforeEach(() => vi.clearAllMocks());
 
 describe("ChannelFeedSection", () => {
-  it("shows channel metadata and existing video cards in the horizontal carousel", () => {
+  it("shows channel metadata and opens the channel from the header and View all", () => {
     const markup = renderSection();
     expect(markup).toContain("Example");
     expect(markup).toContain("@example");
@@ -68,14 +68,40 @@ describe("ChannelFeedSection", () => {
     expect(markup.indexOf("Video first")).toBeLessThan(markup.indexOf("Video second"));
     expect(markup.indexOf("Video second")).toBeLessThan(markup.indexOf("View all"));
     expect(mocks.scroll.mock.calls[0][0]).toMatchObject({ horizontal: true, showsHorizontalScrollIndicator: false });
-    expect(mocks.press.mock.calls.at(-1)?.[0]).toMatchObject({ disabled: true, accessibilityState: { disabled: true } });
+
+    const header = mocks.press.mock.calls[0][0] as {
+      accessibilityLabel: string;
+      disabled?: boolean;
+      onPress: () => void;
+    };
+    expect(header.accessibilityLabel).toBe("Open Example");
+    expect(header.disabled).toBeUndefined();
+    header.onPress();
+    expect(mocks.push).toHaveBeenCalledWith({
+      pathname: "/channel",
+      params: { channelId: "1" },
+    });
+
+    const viewAll = mocks.press.mock.calls.at(-1)?.[0] as {
+      accessibilityLabel: string;
+      disabled?: boolean;
+      onPress: () => void;
+    };
+    expect(viewAll.accessibilityLabel).toBe("View all videos from Example");
+    expect(viewAll.disabled).toBeUndefined();
+    viewAll.onPress();
+    expect(mocks.push).toHaveBeenCalledTimes(2);
+    expect(mocks.push).toHaveBeenLastCalledWith({
+      pathname: "/channel",
+      params: { channelId: "1" },
+    });
   });
 
   it("hides unavailable metadata and preserves video playback navigation", () => {
     const markup = renderSection({ ...channel, handle: "", subscribers: "" });
     expect(markup).not.toContain("@example");
     expect(markup).not.toContain("Subscribers");
-    const card = mocks.press.mock.calls[0][0] as { onPress: () => void };
+    const card = mocks.press.mock.calls[1][0] as { onPress: () => void };
     card.onPress();
     expect(mocks.push).toHaveBeenCalledWith({ pathname: "/player", params: { video: JSON.stringify(video("first")) } });
   });

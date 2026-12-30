@@ -1,11 +1,11 @@
-# Mission: Master React Native and ship PXLS
+# Mission: Master React Native and ship waves
 
 ## Why
-Learn React Native + Expo deeply and level up as a software engineer, by building PXLS — a personal, chronological YouTube feed app — into a tested, production-quality Android app. The app is the vehicle; the skills transfer to any future work.
+Learn React Native + Expo deeply and level up as a software engineer, by building waves — a personal, chronological YouTube feed app — into a tested, production-quality Android app. The app is the vehicle; the skills transfer to any future work.
 
 ## Success looks like
-- I can explain how PXLS's components, navigation, and native APIs work — not just copy patterns.
-- PXLS is released: store-ready, tested, theme-consistent, accessible.
+- I can explain how waves' components, navigation, and native APIs work — not just copy patterns.
+- waves is released: store-ready, tested, theme-consistent, accessible.
 - I write tests and refactor confidently; the codebase gets cleaner, not messier, as it grows.
 
 ## Constraints
@@ -15,5 +15,5 @@ Learn React Native + Expo deeply and level up as a software engineer, by buildin
 
 ## Out of scope
 - Native Android/Kotlin development (the `android/` folder is Expo-generated shell).
-- YouTube API internals beyond what PXLS needs.
+- YouTube API internals beyond what waves needs.
 - Support, testing, or shipping for iOS, web, or any operating system other than Android. React Native and Expo are used to build the Android application.

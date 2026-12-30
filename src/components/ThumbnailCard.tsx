@@ -4,29 +4,53 @@ import type { Video } from "../services/ytService";
 import { router } from "expo-router";
 import { useTheme } from "../settings/context";
 import { memo } from "react";
-import { monoFont } from "../typography";
+import { interfaceText, monoFont } from "../typography";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { formatCount } from "../utils/formatCount";
 
 type Props = {
   video: Video;
   flush?: boolean;
+  playlist?: { id: string; title: string };
+  nowPlaying?: boolean;
+  onPress?: (video: Video) => void;
 };
 
-function ThumbnailCard({ video, flush = false }: Props) {
+function ThumbnailCard({
+  video,
+  flush = false,
+  playlist,
+  nowPlaying = false,
+  onPress,
+}: Props) {
   const theme = useTheme();
+
+  function handlePress() {
+    if (nowPlaying) return;
+    if (onPress) {
+      onPress(video);
+      return;
+    }
+    const params: Record<string, string> = {
+      video: JSON.stringify(video),
+    };
+    if (playlist) {
+      params.playlistId = playlist.id;
+      params.playlistTitle = playlist.title;
+    }
+    router.push({
+      pathname: "/player",
+      params,
+    });
+  }
 
   return (
     <Pressable
-      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
-      onPress={() =>
-        router.push({
-          pathname: "/player",
-          params: {
-            video: JSON.stringify(video),
-          },
-        })
-      }
+      accessibilityRole="button"
+      accessibilityState={{ disabled: nowPlaying, selected: nowPlaying }}
+      disabled={nowPlaying}
+      style={({ pressed }) => ({ opacity: pressed && !nowPlaying ? 0.8 : 1 })}
+      onPress={handlePress}
     >
       <View
         style={[
@@ -66,6 +90,21 @@ function ThumbnailCard({ video, flush = false }: Props) {
                 <MaterialIcons name="visibility" size={16} color={theme.textMuted} />
                 <Text style={[styles.detail, { color: theme.textMuted }]}>{video.viewCount != null ? formatCount(video.viewCount) : "--"}</Text>
               </View>
+              {nowPlaying ? (
+                <View
+                  accessibilityLabel="Now playing"
+                  style={[styles.nowPlaying, { borderColor: theme.accent }]}
+                >
+                  <MaterialIcons
+                    name="play-arrow"
+                    size={14}
+                    color={theme.accent}
+                  />
+                  <Text style={[interfaceText.label, { color: theme.accent }]}>
+                    Now playing
+                  </Text>
+                </View>
+              ) : null}
             </View>
           </View>
         </View>
@@ -118,8 +157,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   detail: { fontSize: 14 },
-  stats: { flexDirection: "row", gap: 16 },
+  stats: { flexDirection: "row", alignItems: "center", gap: 16 },
   stat: { flexDirection: "row", alignItems: "center", gap: 4 },
+  nowPlaying: {
+    marginLeft: "auto",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
   duration: {
     position: "absolute",
     right: 8,
